@@ -33,6 +33,10 @@ button {
   font-family: inherit;
 }
 
+input {
+  width: 100%;
+}
+
 button {
   cursor: pointer;
   border: none;
