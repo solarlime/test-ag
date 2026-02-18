@@ -1,73 +1,74 @@
-# React + TypeScript + Vite
+# AG Test Assignment
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + TypeScript + MobX 6 + React Router 7 + Radix UI + CSS Modules
 
-Currently, two official plugins are available:
+## Описание проекта
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Это тестовое задание для AG, представляющее собой страницу авторизации, созданную на основе Figma макета.
 
-## React Compiler
+## Технологический стек
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** - Основная библиотека UI
+- **TypeScript** - Типизация
+- **MobX 6** - Управление состоянием
+- **React Router 7** - Маршрутизация
+- **Radix UI** - Доступные UI компоненты
+- **CSS Modules** - Стилизация с изоляцией
+- **Vite** - Сборщик проекта
 
-## Expanding the ESLint configuration
+## Особенности реализации
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Pixel-Perfect верстка
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Строгое следование Figma макету
+- Точное соответствие размеров, отступов и цветов
+- Использование градиентов и теней как в макете
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Адаптивность
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Базовый размер шрифта: 18px (Desktop)
+- < 1001px: базовый размер 16px
+- < 500px: базовый размер 14px
+- Все размеры масштабируются относительно базового размера шрифта
+
+### Структура проекта
+
+```
+src/
+├── components/
+│   ├── AuthPage/
+│   │   ├── AuthPage.tsx
+│   │   └── AuthPage.module.css
+│   └── index.ts
+├── stores/
+│   ├── AuthStore.ts
+│   └── index.ts
+├── App.tsx
+├── main.tsx
+└── index.css
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Запуск проекта
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+# Установка зависимостей
+npm install
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Запуск dev сервера
+npm run dev
+
+# Сборка для продакшена
+npm run build
+
+# Предпросмотр сборки
+npm run preview
 ```
+
+## Функциональность
+
+- Форма авторизации с валидацией
+- Переключение видимости пароля
+- Чекбокс "Запомнить данные"
+- Адаптивный дизайн
+- MobX для управления состоянием
+- React Router для навигации
