@@ -46,11 +46,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: calc(20 * var(--base-font-size) / 18);
 }
 
 .title {
-  font-family: 'Cairo', sans-serif;
+  flex-basis: 20%;
+  flex-shrink: 0;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 700;
   font-size: calc(24 * var(--base-font-size) / 18);
   line-height: 1;
@@ -61,6 +62,8 @@
 .menu {
   display: flex;
   align-items: center;
+  flex-grow: 1;
+  flex-basis: 0;
   gap: calc(20 * var(--base-font-size) / 18);
 }
 
@@ -72,8 +75,7 @@
     calc(16 * var(--base-font-size) / 18);
   background: #f5f5f5;
   border-radius: calc(8 * var(--base-font-size) / 18);
-  width: 300px;
-  max-width: 100%;
+  width: 100%;
   box-sizing: border-box;
 }
 
@@ -97,6 +99,10 @@
 
 .searchInput::placeholder {
   color: #999999;
+}
+
+.rest {
+  flex-basis: 20%;
 }
 
 .content {
@@ -130,7 +136,7 @@
 }
 
 .sectionTitle {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 700;
   font-size: calc(20 * var(--base-font-size) / 18);
   line-height: 1;
@@ -178,24 +184,8 @@
   background: #1d23b8;
 }
 
-.addButtonBadge {
-  position: absolute;
-  top: calc(-8 * var(--base-font-size) / 18);
-  right: calc(-8 * var(--base-font-size) / 18);
-  background: #ff4444;
-  color: #ffffff;
-  font-family: 'Cairo', sans-serif;
-  font-weight: 600;
-  font-size: calc(12 * var(--base-font-size) / 18);
-  padding: calc(2 * var(--base-font-size) / 18)
-    calc(6 * var(--base-font-size) / 18);
-  border-radius: calc(10 * var(--base-font-size) / 18);
-  min-width: calc(20 * var(--base-font-size) / 18);
-  text-align: center;
-}
-
 .addButtonText {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 600;
   font-size: calc(14 * var(--base-font-size) / 18);
   line-height: 1.874;
@@ -203,25 +193,35 @@
 }
 
 .table {
-  display: flex;
-  flex-direction: column;
+  --base-length: calc(25 * var(--base-font-size) / 18);
+  display: grid;
+  grid-template-columns:
+    minmax(calc(10 * var(--base-length)), max(1fr, max-content))
+    minmax(calc(5 * var(--base-length)), max-content)
+    minmax(calc(5 * var(--base-length)), max-content)
+    minmax(calc(5 * var(--base-length)), max-content)
+    minmax(calc(5 * var(--base-length)), max-content)
+    minmax(calc(5 * var(--base-length)), max-content);
+  gap: 0;
   overflow-x: auto;
 }
 
 .tableHeader {
-  display: flex;
-  align-items: center;
-  gap: calc(79 * var(--base-font-size) / 18);
-  padding: 0 calc(18 * var(--base-font-size) / 18);
-  border-bottom: 1px solid #e2e2e2;
-  min-height: calc(50 * var(--base-font-size) / 18);
+  display: contents;
 }
 
 .columnHeader {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: calc(20 * var(--base-font-size) / 18);
-  min-width: 0;
+  padding: 0 calc(18 * var(--base-font-size) / 18);
+  border-bottom: 1px solid #e2e2e2;
+  min-height: calc(50 * var(--base-font-size) / 18);
+}
+
+.columnHeader:first-child {
+  justify-content: flex-start;
 }
 
 .checkbox {
@@ -249,39 +249,39 @@
 }
 
 .columnHeaderText {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 700;
   font-size: calc(16 * var(--base-font-size) / 18);
   line-height: 1.874;
-  color: #333333;
+  color: #b2b3b9;
   white-space: nowrap;
 }
 
 .tableRows {
-  display: flex;
-  flex-direction: column;
+  display: contents;
 }
 
 .tableRow {
-  display: flex;
-  align-items: center;
-  gap: calc(79 * var(--base-font-size) / 18);
-  padding: calc(20 * var(--base-font-size) / 18)
-    calc(18 * var(--base-font-size) / 18);
-  border-bottom: 1px solid #f0f0f0;
-  transition: background-color 0.2s ease;
+  display: contents;
 }
 
-.tableRow:hover {
-  background: #fafafa;
+.tableRow > * {
+  padding: calc(10.5 * var(--base-font-size) / 18)
+    calc(18 * var(--base-font-size) / 18);
 }
 
 .productCell {
   display: flex;
   align-items: center;
   gap: calc(18 * var(--base-font-size) / 18);
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s ease;
   min-width: 0;
-  flex: 1;
+  grid-column: 1;
+}
+
+.tableRow:hover .productCell {
+  background: #fafafa;
 }
 
 .productImage {
@@ -301,99 +301,72 @@
 }
 
 .productName {
-  font-family: 'Cairo', sans-serif;
-  font-weight: 400;
-  font-size: calc(14 * var(--base-font-size) / 18);
-  line-height: 1.874;
-  color: #333333;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
+  font-weight: 700;
+  font-size: calc(16 * var(--base-font-size) / 18);
+  line-height: 1;
+  color: #222222;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.productSku {
-  font-family: 'Roboto Mono', monospace;
+.productCategory {
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 400;
-  font-size: calc(16 * var(--base-font-size) / 18);
-  line-height: 1.1;
-  color: #222222;
+  font-size: calc(14 * var(--base-font-size) / 18);
+  line-height: 1;
+  color: #b2b3b9;
 }
 
-.statusCell {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: calc(10 * var(--base-font-size) / 18);
-  padding: calc(10 * var(--base-font-size) / 18);
-  min-width: calc(125 * var(--base-font-size) / 18);
-}
-
-.statusBadge {
-  display: flex;
-  align-items: center;
-  gap: calc(8 * var(--base-font-size) / 18);
-  padding: calc(4 * var(--base-font-size) / 18);
-  border-radius: calc(4 * var(--base-font-size) / 18);
-  font-family: 'Roboto', sans-serif;
-  font-weight: 400;
-  font-size: calc(18 * var(--base-font-size) / 18);
-  line-height: 1.172;
-}
-
-.statusBadge.active {
-  background: #e8f5e8;
-  color: #2d5016;
-}
-
-.statusBadge.inactive {
-  background: #ffeaea;
-  color: #d32f2f;
-}
-
-.statusDot {
-  width: calc(8 * var(--base-font-size) / 18);
-  height: calc(8 * var(--base-font-size) / 18);
-  border-radius: 50%;
-}
-
-.statusDot.active {
-  background: #4caf50;
-}
-
-.statusDot.inactive {
-  background: #f44336;
-}
-
-.quantityCell {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-width: calc(125 * var(--base-font-size) / 18);
-  font-family: 'Open Sans', sans-serif;
-  font-weight: 700;
-  font-size: calc(16 * var(--base-font-size) / 18);
-  line-height: 1.362;
-  color: #000000;
-}
-
-.priceCell {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-width: calc(160 * var(--base-font-size) / 18);
-  font-family: 'Roboto Mono', monospace;
-  font-weight: 400;
-  font-size: calc(16 * var(--base-font-size) / 18);
-  line-height: 1.1;
-  color: #222222;
-}
-
+.brandCell,
+.skuCell,
+.ratingCell,
+.priceCell,
 .actionsCell {
   display: flex;
   justify-content: center;
   align-items: center;
+  font-family: 'Open Sans', sans-serif;
+  font-size: calc(16 * var(--base-font-size) / 18);
+  font-weight: 400;
+  text-align: center;
+  border-bottom: 1px solid #f0f0f0;
+  color: #000000;
+  transition: background-color 0.2s ease;
+}
+
+.tableRow:hover
+  :where(.brandCell, .skuCell, .ratingCell, .priceCell, .actionsCell) {
+  background: #fafafa;
+}
+
+.brandCell {
+  font-weight: 700;
+  grid-column: 2;
+}
+
+.skuCell {
+  grid-column: 3;
+}
+
+.ratingCell {
+  grid-column: 4;
+}
+
+.priceCell {
+  font-family: 'Roboto Mono', monospace;
+  color: #222222;
+  grid-column: 5;
+}
+
+.decimalPart {
+  color: #999999;
+}
+
+.actionsCell {
   gap: calc(32 * var(--base-font-size) / 18);
-  min-width: calc(133 * var(--base-font-size) / 18);
+  grid-column: 6;
 }
 
 .actionButton {
@@ -451,7 +424,7 @@
 }
 
 .modalTitle {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 700;
   font-size: calc(20 * var(--base-font-size) / 18);
   line-height: 1;
@@ -485,7 +458,7 @@
 }
 
 .formLabel {
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 600;
   font-size: calc(14 * var(--base-font-size) / 18);
   line-height: 1.4;
@@ -520,7 +493,7 @@
   padding: calc(12 * var(--base-font-size) / 18)
     calc(24 * var(--base-font-size) / 18);
   border-radius: calc(8 * var(--base-font-size) / 18);
-  font-family: 'Cairo', sans-serif;
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 600;
   font-size: calc(14 * var(--base-font-size) / 18);
   line-height: 1.4;
@@ -587,9 +560,11 @@
     justify-content: center;
   }
 
-  .table {
-    overflow-x: auto;
-  }
+  /*.table {*/
+  /*  grid-template-columns:*/
+  /*    minmax(200px, 2fr) minmax(100px, 1fr) minmax(100px, 1fr)*/
+  /*    minmax(120px, 1fr) minmax(100px, 1fr);*/
+  /*}*/
 
   .tableHeader,
   .tableRow {

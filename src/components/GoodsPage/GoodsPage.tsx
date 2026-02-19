@@ -76,25 +76,6 @@ const EditIcon = () => (
   </svg>
 );
 
-const TrashIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-    <path
-      d="M3 6H5H21"
-      stroke="#999999"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z"
-      stroke="#999999"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const MoreIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
     <circle cx="12" cy="12" r="1" fill="#999999" />
@@ -275,6 +256,9 @@ export const GoodsPage: React.FC = observer(() => {
                 />
               </div>
             </div>
+            <div className={styles.rest}>
+              {/* Something can be placed there */}
+            </div>
           </div>
         </nav>
 
@@ -297,7 +281,6 @@ export const GoodsPage: React.FC = observer(() => {
                   >
                     <PlusIcon />
                     <span className={styles.addButtonText}>Добавить</span>
-                    <span className={styles.addButtonBadge}>17</span>
                   </button>
                 </div>
               </div>
@@ -309,19 +292,24 @@ export const GoodsPage: React.FC = observer(() => {
                       className={`${styles.checkbox} ${goodsStore.selectedProducts.size === goodsStore.filteredProducts.length && goodsStore.filteredProducts.length > 0 ? styles.checked : ''}`}
                       onClick={handleSelectAll}
                     />
-                    <span className={styles.columnHeaderText}>Product</span>
+                    <span className={styles.columnHeaderText}>
+                      Наименование
+                    </span>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Status</span>
+                    <span className={styles.columnHeaderText}>Вендор</span>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Quantity</span>
+                    <span className={styles.columnHeaderText}>Артикул</span>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Price</span>
+                    <span className={styles.columnHeaderText}>Оценка</span>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Actions</span>
+                    <span className={styles.columnHeaderText}>Цена, ₽</span>
+                  </div>
+                  <div className={styles.columnHeader}>
+                    <span className={styles.columnHeaderText}></span>
                   </div>
                 </div>
 
@@ -335,42 +323,46 @@ export const GoodsPage: React.FC = observer(() => {
                             goodsStore.toggleProductSelection(product.id)
                           }
                         />
-                        <div className={styles.productImage} />
+                        <img
+                          className={styles.productImage}
+                          src={product.thumbnail}
+                        />
                         <div className={styles.productInfo}>
                           <div className={styles.productName}>
-                            {product.name}
+                            {product.title}
                           </div>
-                          <div className={styles.productSku}>{product.sku}</div>
+                          <div className={styles.productCategory}>
+                            {product.category}
+                          </div>
                         </div>
                       </div>
 
-                      <div className={styles.statusCell}>
-                        <div
-                          className={`${styles.statusBadge} ${product.status}`}
-                        >
-                          <div
-                            className={`${styles.statusDot} ${product.status}`}
-                          />
-                          {product.status === 'active'
-                            ? 'Активен'
-                            : 'Неактивен'}
-                        </div>
-                      </div>
+                      <div className={styles.brandCell}>{product.brand}</div>
 
-                      <div className={styles.quantityCell}>
-                        {product.quantity}
+                      <div className={styles.skuCell}>{product.sku}</div>
+
+                      <div className={styles.ratingCell}>
+                        {product.rating}/5
                       </div>
 
                       <div className={styles.priceCell}>
-                        ₽{product.price.toLocaleString()}
+                        {product.price
+                          .toString()
+                          .split(',')
+                          .map((part, i) => {
+                            if (i === 1)
+                              return (
+                                <span
+                                  className={styles.decimalPart}
+                                >{`,${part}`}</span>
+                              );
+                            return part;
+                          })}
                       </div>
 
                       <div className={styles.actionsCell}>
                         <button className={styles.actionButton}>
                           <EditIcon />
-                        </button>
-                        <button className={styles.actionButton}>
-                          <TrashIcon />
                         </button>
                         <button className={styles.actionButton}>
                           <MoreIcon />
