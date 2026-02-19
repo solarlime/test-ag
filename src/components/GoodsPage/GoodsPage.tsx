@@ -1,0 +1,393 @@
+import React, { useState } from 'react';
+import { observer } from 'mobx-react-lite';
+import { goodsStore } from '../../stores/GoodsStore';
+import styles from './GoodsPage.module.css';
+
+// Icon components
+const SearchIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <circle cx="11" cy="11" r="8" stroke="#999999" strokeWidth="2" />
+    <path
+      d="M21 21L16.65 16.65"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+const RefreshIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M23 4V10H17"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M1 20V14H7"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M3.51 9C4.15879 7.57131 5.18413 6.34458 6.47314 5.46671C7.76215 4.58884 9.26233 4.0988 10.8031 4.05494C12.3439 4.01108 13.8688 4.41508 15.2037 5.21793C16.5386 6.02078 17.6271 7.19009 18.3511 8.585"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20.49 15C19.8412 16.4287 18.8159 17.6554 17.5269 18.5333C16.2379 19.4112 14.7377 19.9012 13.1969 19.9451C11.6561 19.9889 10.1312 19.5849 8.7963 18.7821C7.4614 17.9792 6.3729 16.8099 5.6489 15.415"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const PlusIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="#ffffff" strokeWidth="2" />
+    <path d="M12 8V16" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+    <path d="M8 12H16" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+const EditIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M11 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V20C2 20.5304 2.21071 21.0391 2.58579 21.4142C2.96086 21.7893 3.46957 22 4 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V13"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M18.5 2.5C18.8978 2.10217 19.4374 1.87868 20 1.87868C20.5626 1.87868 21.1022 2.10217 21.5 2.5C21.8978 2.89783 22.1213 3.43739 22.1213 4C22.1213 4.56261 21.8978 5.10217 21.5 5.5L12 15L8 16L9 12L18.5 2.5Z"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M3 6H5H21"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const MoreIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="1" fill="#999999" />
+    <circle cx="12" cy="5" r="1" fill="#999999" />
+    <circle cx="12" cy="19" r="1" fill="#999999" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M18 6L6 18"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M6 6L18 18"
+      stroke="#999999"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+const AddProductModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const [formData, setFormData] = useState({
+    name: '',
+    sku: '',
+    quantity: '',
+    price: '',
+    status: 'active' as 'active' | 'inactive',
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    goodsStore.addProduct({
+      name: formData.name,
+      sku: formData.sku,
+      quantity: parseInt(formData.quantity),
+      price: parseFloat(formData.price),
+      status: formData.status,
+    });
+  };
+
+  return (
+    <div className={styles.modalOverlay} onClick={onClose}>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalHeader}>
+          <h2 className={styles.modalTitle}>Добавить товар</h2>
+          <button className={styles.modalClose} onClick={onClose}>
+            <CloseIcon />
+          </button>
+        </div>
+
+        <form className={styles.modalForm} onSubmit={handleSubmit}>
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Название товара</label>
+            <input
+              type="text"
+              className={styles.formInput}
+              value={formData.name}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
+              required
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>SKU</label>
+            <input
+              type="text"
+              className={styles.formInput}
+              value={formData.sku}
+              onChange={(e) =>
+                setFormData({ ...formData, sku: e.target.value })
+              }
+              required
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Количество</label>
+            <input
+              type="number"
+              className={styles.formInput}
+              value={formData.quantity}
+              onChange={(e) =>
+                setFormData({ ...formData, quantity: e.target.value })
+              }
+              required
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Цена</label>
+            <input
+              type="number"
+              step="0.01"
+              className={styles.formInput}
+              value={formData.price}
+              onChange={(e) =>
+                setFormData({ ...formData, price: e.target.value })
+              }
+              required
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Статус</label>
+            <select
+              className={styles.formInput}
+              value={formData.status}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  status: e.target.value as 'active' | 'inactive',
+                })
+              }
+            >
+              <option value="active">Активен</option>
+              <option value="inactive">Неактивен</option>
+            </select>
+          </div>
+
+          <div className={styles.modalActions}>
+            <button
+              type="button"
+              className={`${styles.modalButton} ${styles.secondary}`}
+              onClick={onClose}
+            >
+              Отмена
+            </button>
+            <button
+              type="submit"
+              className={`${styles.modalButton} ${styles.primary}`}
+            >
+              Добавить
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export const GoodsPage: React.FC = observer(() => {
+  const handleSelectAll = () => {
+    if (
+      goodsStore.selectedProducts.size === goodsStore.filteredProducts.length
+    ) {
+      goodsStore.deselectAll();
+    } else {
+      goodsStore.selectAll();
+    }
+  };
+
+  const handleRefresh = async () => {
+    await goodsStore.refreshProducts();
+  };
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.body}>
+        <nav className={styles.navbar}>
+          <div className={styles.header}>
+            <h1 className={styles.title}>Товары</h1>
+            <div className={styles.menu}>
+              <div className={styles.search}>
+                <SearchIcon />
+                <input
+                  type="text"
+                  className={styles.searchInput}
+                  placeholder="Найти"
+                  value={goodsStore.searchQuery}
+                  onChange={(e) => goodsStore.setSearchQuery(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <div className={styles.content}>
+          <main className={styles.main}>
+            <section className={styles.allProducts}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Все позиции</h2>
+                <div className={styles.actions}>
+                  <button
+                    className={styles.refreshButton}
+                    onClick={handleRefresh}
+                    disabled={goodsStore.isLoading}
+                  >
+                    <RefreshIcon />
+                  </button>
+                  <button
+                    className={styles.addButton}
+                    onClick={() => goodsStore.toggleAddModal()}
+                  >
+                    <PlusIcon />
+                    <span className={styles.addButtonText}>Добавить</span>
+                    <span className={styles.addButtonBadge}>17</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.table}>
+                <div className={styles.tableHeader}>
+                  <div className={styles.columnHeader}>
+                    <div
+                      className={`${styles.checkbox} ${goodsStore.selectedProducts.size === goodsStore.filteredProducts.length && goodsStore.filteredProducts.length > 0 ? styles.checked : ''}`}
+                      onClick={handleSelectAll}
+                    />
+                    <span className={styles.columnHeaderText}>Product</span>
+                  </div>
+                  <div className={styles.columnHeader}>
+                    <span className={styles.columnHeaderText}>Status</span>
+                  </div>
+                  <div className={styles.columnHeader}>
+                    <span className={styles.columnHeaderText}>Quantity</span>
+                  </div>
+                  <div className={styles.columnHeader}>
+                    <span className={styles.columnHeaderText}>Price</span>
+                  </div>
+                  <div className={styles.columnHeader}>
+                    <span className={styles.columnHeaderText}>Actions</span>
+                  </div>
+                </div>
+
+                <div className={styles.tableRows}>
+                  {goodsStore.filteredProducts.map((product) => (
+                    <div key={product.id} className={styles.tableRow}>
+                      <div className={styles.productCell}>
+                        <div
+                          className={`${styles.checkbox} ${goodsStore.selectedProducts.has(product.id) ? styles.checked : ''}`}
+                          onClick={() =>
+                            goodsStore.toggleProductSelection(product.id)
+                          }
+                        />
+                        <div className={styles.productImage} />
+                        <div className={styles.productInfo}>
+                          <div className={styles.productName}>
+                            {product.name}
+                          </div>
+                          <div className={styles.productSku}>{product.sku}</div>
+                        </div>
+                      </div>
+
+                      <div className={styles.statusCell}>
+                        <div
+                          className={`${styles.statusBadge} ${product.status}`}
+                        >
+                          <div
+                            className={`${styles.statusDot} ${product.status}`}
+                          />
+                          {product.status === 'active'
+                            ? 'Активен'
+                            : 'Неактивен'}
+                        </div>
+                      </div>
+
+                      <div className={styles.quantityCell}>
+                        {product.quantity}
+                      </div>
+
+                      <div className={styles.priceCell}>
+                        ₽{product.price.toLocaleString()}
+                      </div>
+
+                      <div className={styles.actionsCell}>
+                        <button className={styles.actionButton}>
+                          <EditIcon />
+                        </button>
+                        <button className={styles.actionButton}>
+                          <TrashIcon />
+                        </button>
+                        <button className={styles.actionButton}>
+                          <MoreIcon />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+
+      {goodsStore.showAddModal && (
+        <AddProductModal onClose={() => goodsStore.toggleAddModal()} />
+      )}
+    </div>
+  );
+});
