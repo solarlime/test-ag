@@ -25,7 +25,7 @@ export class GoodsStore {
   searchQuery = '';
   isLoading = false;
   showAddModal = false;
-  
+
   // Pagination properties
   currentPage = 1;
   itemsPerPage = 20;

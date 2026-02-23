@@ -242,7 +242,7 @@ export const CaretLeftIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
     <path
       d="M15 18L9 12L15 6"
-      stroke="#333333"
+      stroke="#B2B3B9"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -254,7 +254,7 @@ const CaretRightIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
     <path
       d="M9 18L15 12L9 6"
-      stroke="#333333"
+      stroke="#B2B3B9"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -287,39 +287,41 @@ const Pagination = () => {
   };
 
   return (
-    <div className={styles.pagination}>
-      <div className={styles.paginationInfo}>
-        Показано {startIndex}-{endIndex} из {totalItems}
-      </div>
-
-      <div className={styles.paginationControls}>
-        <button
-          className={styles.paginationButton}
-          onClick={goodsStore.prevPage}
-          disabled={currentPage === 1}
-        >
-          <CaretLeftIcon />
-        </button>
-
-        <div className={styles.paginationNumbers}>
-          {getPageNumbers().map((page) => (
-            <button
-              key={page}
-              className={`${styles.paginationNumber} ${page === currentPage ? styles.active : ''}`}
-              onClick={() => goodsStore.setCurrentPage(page)}
-            >
-              {page}
-            </button>
-          ))}
+    <div className={styles.paginationWrapper}>
+      <div className={styles.pagination}>
+        <div className={styles.paginationInfo}>
+          Показано {startIndex}-{endIndex} из {totalItems}
         </div>
 
-        <button
-          className={styles.paginationButton}
-          onClick={goodsStore.nextPage}
-          disabled={currentPage === totalPages}
-        >
-          <CaretRightIcon />
-        </button>
+        <div className={styles.paginationControls}>
+          <button
+            className={styles.paginationButton}
+            onClick={() => goodsStore.prevPage()}
+            disabled={currentPage === 1}
+          >
+            <CaretLeftIcon />
+          </button>
+
+          <div className={styles.paginationNumbers}>
+            {getPageNumbers().map((page) => (
+              <button
+                key={page}
+                className={`${styles.paginationNumber} ${page === currentPage ? styles.active : ''}`}
+                onClick={() => goodsStore.setCurrentPage(page)}
+              >
+                {page}
+              </button>
+            ))}
+          </div>
+
+          <button
+            className={styles.paginationButton}
+            onClick={() => goodsStore.nextPage()}
+            disabled={currentPage === totalPages}
+          >
+            <CaretRightIcon />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -434,7 +436,8 @@ const GoodsPage: React.FC = observer(() => {
                             {product.title}
                           </div>
                           <div className={styles.productCategory}>
-                            {product.category}
+                            {product.category.charAt(0).toLocaleUpperCase() +
+                              product.category.slice(1)}
                           </div>
                         </div>
                       </div>
