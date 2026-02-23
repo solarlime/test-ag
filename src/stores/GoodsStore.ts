@@ -33,7 +33,32 @@ export class GoodsStore {
 
   constructor() {
     makeAutoObservable(this);
+    this.initializeFromURL();
     this.fetchProducts();
+    
+    // Listen for browser navigation
+    window.addEventListener('popstate', () => {
+      this.initializeFromURL();
+      this.fetchProducts();
+    });
+  }
+
+  initializeFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const page = parseInt(params.get('page') || '1', 10);
+    if (page >= 1) {
+      this.currentPage = page;
+    }
+  }
+
+  updateURL() {
+    const url = new URL(window.location.href);
+    if (this.currentPage === 1) {
+      url.searchParams.delete('page');
+    } else {
+      url.searchParams.set('page', this.currentPage.toString());
+    }
+    window.history.replaceState({}, '', url.toString());
   }
 
   async fetchProducts() {
@@ -75,6 +100,7 @@ export class GoodsStore {
   setCurrentPage(page: number) {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
+      this.updateURL();
       this.fetchProducts();
     }
   }
