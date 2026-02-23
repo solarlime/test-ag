@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { goodsStore } from '../../stores/GoodsStore';
 import styles from './GoodsPage.module.css';
+import loader from '../../assets/loader.svg';
 
 // Icon components
 const SearchIcon = () => (
@@ -417,65 +418,80 @@ const GoodsPage: React.FC = observer(() => {
                   </div>
                 </div>
 
-                <div className={styles.tableRows}>
-                  {goodsStore.filteredProducts.map((product) => (
-                    <div key={product.id} className={styles.tableRow}>
-                      <div className={styles.productCell}>
-                        <div
-                          className={`${styles.checkbox} ${goodsStore.selectedProducts.has(product.id) ? styles.checked : ''}`}
-                          onClick={() =>
-                            goodsStore.toggleProductSelection(product.id)
-                          }
-                        />
-                        <img
-                          className={styles.productImage}
-                          src={product.thumbnail}
-                        />
-                        <div className={styles.productInfo}>
-                          <div className={styles.productName}>
-                            {product.title}
-                          </div>
-                          <div className={styles.productCategory}>
-                            {product.category.charAt(0).toLocaleUpperCase() +
-                              product.category.slice(1)}
+                {goodsStore.isLoading && (
+                  <div className={styles.tableLoader}>
+                    <img src={loader} />
+                  </div>
+                )}
+
+                {!goodsStore.isLoading && (
+                  <div className={styles.tableRows}>
+                    {goodsStore.filteredProducts.map((product) => (
+                      <div key={product.id} className={styles.tableRow}>
+                        <div className={styles.productCell}>
+                          <div
+                            className={`${styles.checkbox} ${goodsStore.selectedProducts.has(product.id) ? styles.checked : ''}`}
+                            onClick={() =>
+                              goodsStore.toggleProductSelection(product.id)
+                            }
+                          />
+                          <img
+                            className={styles.productImage}
+                            src={product.thumbnail}
+                          />
+                          <div className={styles.productInfo}>
+                            <div className={styles.productName}>
+                              {product.title}
+                            </div>
+                            <div className={styles.productCategory}>
+                              {product.category.charAt(0).toLocaleUpperCase() +
+                                product.category.slice(1)}
+                            </div>
                           </div>
                         </div>
+
+                        <div className={styles.brandCell}>{product.brand}</div>
+
+                        <div className={styles.skuCell}>{product.sku}</div>
+
+                        <div className={styles.ratingCell}>
+                          {product.rating < 3 ? (
+                            <span className={styles.badRating}>
+                              {product.rating}
+                            </span>
+                          ) : (
+                            product.rating
+                          )}
+                          /5
+                        </div>
+
+                        <div className={styles.priceCell}>
+                          {product.price
+                            .toString()
+                            .split(',')
+                            .map((part, i) => {
+                              if (i === 1)
+                                return (
+                                  <span
+                                    className={styles.decimalPart}
+                                  >{`,${part}`}</span>
+                                );
+                              return part;
+                            })}
+                        </div>
+
+                        <div className={styles.actionsCell}>
+                          <button className={styles.actionButton}>
+                            <EditIcon />
+                          </button>
+                          <button className={styles.actionButton}>
+                            <MoreIcon />
+                          </button>
+                        </div>
                       </div>
-
-                      <div className={styles.brandCell}>{product.brand}</div>
-
-                      <div className={styles.skuCell}>{product.sku}</div>
-
-                      <div className={styles.ratingCell}>
-                        {product.rating}/5
-                      </div>
-
-                      <div className={styles.priceCell}>
-                        {product.price
-                          .toString()
-                          .split(',')
-                          .map((part, i) => {
-                            if (i === 1)
-                              return (
-                                <span
-                                  className={styles.decimalPart}
-                                >{`,${part}`}</span>
-                              );
-                            return part;
-                          })}
-                      </div>
-
-                      <div className={styles.actionsCell}>
-                        <button className={styles.actionButton}>
-                          <EditIcon />
-                        </button>
-                        <button className={styles.actionButton}>
-                          <MoreIcon />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
 

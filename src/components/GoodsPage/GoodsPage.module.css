@@ -133,6 +133,7 @@
 .allProducts {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
   border-radius: calc(12 * var(--base-font-size) / 18);
   gap: calc(40 * var(--base-font-size) / 18);
   box-sizing: border-box;
@@ -213,7 +214,12 @@
     minmax(calc(5 * var(--base-length)), max-content)
     minmax(calc(5 * var(--base-length)), max-content);
   gap: 0;
+  grid-template-rows: auto 1fr;
   overflow-x: auto;
+}
+
+.table:not(:has(.tableRows)) {
+  height: 100%;
 }
 
 .tableHeader {
@@ -265,6 +271,13 @@
   line-height: 1.874;
   color: #b2b3b9;
   white-space: nowrap;
+}
+
+.tableLoader {
+  grid-column: span 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .tableRows {
@@ -362,6 +375,10 @@
 
 .ratingCell {
   grid-column: 4;
+}
+
+.badRating {
+  color: #f11010;
 }
 
 .priceCell {
