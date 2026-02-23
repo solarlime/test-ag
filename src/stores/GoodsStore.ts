@@ -25,6 +25,11 @@ export class GoodsStore {
   searchQuery = '';
   isLoading = false;
   showAddModal = false;
+  
+  // Pagination properties
+  currentPage = 1;
+  itemsPerPage = 20;
+  totalItems = 0;
 
   constructor() {
     makeAutoObservable(this);
@@ -33,19 +38,53 @@ export class GoodsStore {
 
   async fetchProducts() {
     this.isLoading = true;
-    const result: DummyJsonResponse = await fetch(
-      'https://dummyjson.com/products?select=title,category,thumbnail,brand,sku,rating,price&limit=5',
-    ).then((res) => res.json());
+    try {
+      const result: DummyJsonResponse = await fetch(
+        `https://dummyjson.com/products?select=title,category,thumbnail,brand,sku,rating,price&limit=${this.itemsPerPage}&skip=${(this.currentPage - 1) * this.itemsPerPage}`,
+      ).then((res) => res.json());
 
-    runInAction(() => {
-      this.products.push(
-        ...result.products.map((item) => ({
+      runInAction(() => {
+        this.products = result.products.map((item) => ({
           ...item,
           rating: Math.round(10 * item.rating) / 10,
           price: formatNumber((item.price as number) * 100),
-        })),
-      );
-    });
+        }));
+        this.totalItems = result.total;
+      });
+    } catch (error) {
+      console.error('Error fetching products:', error);
+    } finally {
+      runInAction(() => {
+        this.isLoading = false;
+      });
+    }
+  }
+
+  get totalPages() {
+    return Math.ceil(this.totalItems / this.itemsPerPage);
+  }
+
+  get startIndex() {
+    return (this.currentPage - 1) * this.itemsPerPage + 1;
+  }
+
+  get endIndex() {
+    return Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
+  }
+
+  setCurrentPage(page: number) {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      this.fetchProducts();
+    }
+  }
+
+  nextPage() {
+    this.setCurrentPage(this.currentPage + 1);
+  }
+
+  prevPage() {
+    this.setCurrentPage(this.currentPage - 1);
   }
 
   get filteredProducts() {

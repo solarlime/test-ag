@@ -103,21 +103,24 @@ const CloseIcon = () => (
 
 const AddProductModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [formData, setFormData] = useState({
-    name: '',
+    title: '',
+    category: '',
+    brand: '',
     sku: '',
-    quantity: '',
+    rating: 0,
     price: '',
-    status: 'active' as 'active' | 'inactive',
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     goodsStore.addProduct({
-      name: formData.name,
+      title: formData.title,
+      category: formData.category,
+      brand: formData.brand,
       sku: formData.sku,
-      quantity: parseInt(formData.quantity),
-      price: parseFloat(formData.price),
-      status: formData.status,
+      rating: formData.rating,
+      price: formData.price,
+      thumbnail: '',
     });
   };
 
@@ -133,20 +136,46 @@ const AddProductModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
         <form className={styles.modalForm} onSubmit={handleSubmit}>
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Название товара</label>
+            <label className={styles.formLabel}>Наименование товара</label>
             <input
               type="text"
               className={styles.formInput}
-              value={formData.name}
+              value={formData.title}
               onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
+                setFormData({ ...formData, title: e.target.value })
               }
               required
             />
           </div>
 
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>SKU</label>
+            <label className={styles.formLabel}>Категория</label>
+            <input
+              type="text"
+              className={styles.formInput}
+              value={formData.category}
+              onChange={(e) =>
+                setFormData({ ...formData, category: e.target.value })
+              }
+              required
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Вендор</label>
+            <input
+              type="text"
+              className={styles.formInput}
+              value={formData.brand}
+              onChange={(e) =>
+                setFormData({ ...formData, brand: e.target.value })
+              }
+              required
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Артикул</label>
             <input
               type="text"
               className={styles.formInput}
@@ -159,13 +188,16 @@ const AddProductModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </div>
 
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Количество</label>
+            <label className={styles.formLabel}>Оценка</label>
             <input
               type="number"
+              step="0.1"
+              min="0"
+              max="5"
               className={styles.formInput}
-              value={formData.quantity}
+              value={formData.rating}
               onChange={(e) =>
-                setFormData({ ...formData, quantity: e.target.value })
+                setFormData({ ...formData, rating: parseFloat(e.target.value) })
               }
               required
             />
@@ -183,23 +215,6 @@ const AddProductModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               }
               required
             />
-          </div>
-
-          <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Статус</label>
-            <select
-              className={styles.formInput}
-              value={formData.status}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  status: e.target.value as 'active' | 'inactive',
-                })
-              }
-            >
-              <option value="active">Активен</option>
-              <option value="inactive">Неактивен</option>
-            </select>
           </div>
 
           <div className={styles.modalActions}>
@@ -223,7 +238,94 @@ const AddProductModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   );
 };
 
-export const GoodsPage: React.FC = observer(() => {
+export const CaretLeftIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M15 18L9 12L15 6"
+      stroke="#333333"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const CaretRightIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M9 18L15 12L9 6"
+      stroke="#333333"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const Pagination = () => {
+  const { currentPage, totalPages, startIndex, endIndex, totalItems } =
+    goodsStore;
+
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisible = 5;
+
+    if (totalPages <= maxVisible) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      const start = Math.max(1, currentPage - 2);
+      const end = Math.min(totalPages, start + maxVisible - 1);
+
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
+      }
+    }
+
+    return pages;
+  };
+
+  return (
+    <div className={styles.pagination}>
+      <div className={styles.paginationInfo}>
+        Показано {startIndex}-{endIndex} из {totalItems}
+      </div>
+
+      <div className={styles.paginationControls}>
+        <button
+          className={styles.paginationButton}
+          onClick={goodsStore.prevPage}
+          disabled={currentPage === 1}
+        >
+          <CaretLeftIcon />
+        </button>
+
+        <div className={styles.paginationNumbers}>
+          {getPageNumbers().map((page) => (
+            <button
+              key={page}
+              className={`${styles.paginationNumber} ${page === currentPage ? styles.active : ''}`}
+              onClick={() => goodsStore.setCurrentPage(page)}
+            >
+              {page}
+            </button>
+          ))}
+        </div>
+
+        <button
+          className={styles.paginationButton}
+          onClick={goodsStore.nextPage}
+          disabled={currentPage === totalPages}
+        >
+          <CaretRightIcon />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const GoodsPage: React.FC = observer(() => {
   const handleSelectAll = () => {
     if (
       goodsStore.selectedProducts.size === goodsStore.filteredProducts.length
@@ -373,6 +475,8 @@ export const GoodsPage: React.FC = observer(() => {
                 </div>
               </div>
             </section>
+
+            <Pagination />
           </main>
         </div>
       </div>
@@ -383,3 +487,5 @@ export const GoodsPage: React.FC = observer(() => {
     </div>
   );
 });
+
+export { GoodsPage };
