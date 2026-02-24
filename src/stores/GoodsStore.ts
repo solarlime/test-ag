@@ -35,7 +35,7 @@ export class GoodsStore {
     makeAutoObservable(this);
     this.initializeFromURL();
     this.fetchProducts();
-    
+
     // Listen for browser navigation
     window.addEventListener('popstate', () => {
       this.initializeFromURL();
@@ -64,9 +64,16 @@ export class GoodsStore {
   async fetchProducts() {
     this.isLoading = true;
     try {
-      const result: DummyJsonResponse = await fetch(
-        `https://dummyjson.com/products?select=title,category,thumbnail,brand,sku,rating,price&limit=${this.itemsPerPage}&skip=${(this.currentPage - 1) * this.itemsPerPage}`,
-      ).then((res) => res.json());
+      const isSearch = this.searchQuery.trim() !== '';
+      const baseUrl = isSearch
+        ? `https://dummyjson.com/products/search?q=${encodeURIComponent(this.searchQuery)}&`
+        : 'https://dummyjson.com/products?';
+
+      const url = `${baseUrl}select=title,category,thumbnail,brand,sku,rating,price&limit=${this.itemsPerPage}&skip=${(this.currentPage - 1) * this.itemsPerPage}`;
+
+      const result: DummyJsonResponse = await fetch(url).then((res) =>
+        res.json(),
+      );
 
       runInAction(() => {
         this.products = result.products.map((item) => ({
@@ -114,17 +121,14 @@ export class GoodsStore {
   }
 
   get filteredProducts() {
-    if (!this.searchQuery) return this.products;
-
-    return this.products.filter(
-      (product) =>
-        product.title.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-        product.sku.toLowerCase().includes(this.searchQuery.toLowerCase()),
-    );
+    return this.products;
   }
 
   setSearchQuery(query: string) {
     this.searchQuery = query;
+    this.currentPage = 1;
+    this.updateURL();
+    this.fetchProducts();
   }
 
   toggleProductSelection(productId: string) {
