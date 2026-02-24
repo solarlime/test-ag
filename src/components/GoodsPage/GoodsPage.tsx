@@ -102,6 +102,28 @@ const CloseIcon = () => (
   </svg>
 );
 
+const SortAscIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+    <path d="M12 19V5" stroke="#999999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M5 12L12 5L19 12" stroke="#999999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const SortDescIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+    <path d="M12 5V19" stroke="#999999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M5 12L12 19L19 12" stroke="#999999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const SortNoneIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+    <path d="M8 6H16" stroke="#999999" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M6 12H18" stroke="#999999" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M8 18H16" stroke="#999999" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+);
+
 const AddProductModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [formData, setFormData] = useState({
     title: '',
@@ -329,6 +351,13 @@ const Pagination = () => {
 };
 
 const GoodsPage: React.FC = observer(() => {
+  const getSortIcon = (field: string) => {
+    if (goodsStore.sortBy !== field) return null;
+    if (goodsStore.sortOrder === 'asc') return <SortAscIcon />;
+    if (goodsStore.sortOrder === 'desc') return <SortDescIcon />;
+    return null;
+  };
+
   const handleSelectAll = () => {
     if (
       goodsStore.selectedProducts.size === goodsStore.filteredProducts.length
@@ -397,21 +426,51 @@ const GoodsPage: React.FC = observer(() => {
                       className={`${styles.checkbox} ${goodsStore.selectedProducts.size === goodsStore.filteredProducts.length && goodsStore.filteredProducts.length > 0 ? styles.checked : ''}`}
                       onClick={handleSelectAll}
                     />
-                    <span className={styles.columnHeaderText}>
-                      Наименование
-                    </span>
+                    <button 
+                      className={styles.sortableHeader}
+                      onClick={() => goodsStore.setSorting('title')}
+                    >
+                      <span className={styles.columnHeaderText}>
+                        Наименование
+                      </span>
+                      {getSortIcon('title')}
+                    </button>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Вендор</span>
+                    <button 
+                      className={styles.sortableHeader}
+                      onClick={() => goodsStore.setSorting('brand')}
+                    >
+                      <span className={styles.columnHeaderText}>Вендор</span>
+                      {getSortIcon('brand')}
+                    </button>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Артикул</span>
+                    <button 
+                      className={styles.sortableHeader}
+                      onClick={() => goodsStore.setSorting('sku')}
+                    >
+                      <span className={styles.columnHeaderText}>Артикул</span>
+                      {getSortIcon('sku')}
+                    </button>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Оценка</span>
+                    <button 
+                      className={styles.sortableHeader}
+                      onClick={() => goodsStore.setSorting('rating')}
+                    >
+                      <span className={styles.columnHeaderText}>Оценка</span>
+                      {getSortIcon('rating')}
+                    </button>
                   </div>
                   <div className={styles.columnHeader}>
-                    <span className={styles.columnHeaderText}>Цена, ₽</span>
+                    <button 
+                      className={styles.sortableHeader}
+                      onClick={() => goodsStore.setSorting('price')}
+                    >
+                      <span className={styles.columnHeaderText}>Цена, ₽</span>
+                      {getSortIcon('price')}
+                    </button>
                   </div>
                   <div className={styles.columnHeader}>
                     <span className={styles.columnHeaderText}></span>

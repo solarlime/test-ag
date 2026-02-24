@@ -273,6 +273,26 @@
   white-space: nowrap;
 }
 
+.sortableHeader {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--base-font-size) / 18);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.sortableHeader:hover {
+  opacity: 0.8;
+}
+
+.sortableHeader svg {
+  flex-shrink: 0;
+}
+
 .tableLoader {
   grid-column: span 7;
   display: flex;

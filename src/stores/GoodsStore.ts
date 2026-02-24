@@ -31,6 +31,10 @@ export class GoodsStore {
   itemsPerPage = 20;
   totalItems = 0;
 
+  // Sorting properties
+  sortBy = '';
+  sortOrder: 'asc' | 'desc' | '' = '';
+
   constructor() {
     makeAutoObservable(this);
     this.initializeFromURL();
@@ -65,9 +69,14 @@ export class GoodsStore {
     this.isLoading = true;
     try {
       const isSearch = this.searchQuery.trim() !== '';
-      const baseUrl = isSearch
+      let baseUrl = isSearch
         ? `https://dummyjson.com/products/search?q=${encodeURIComponent(this.searchQuery)}&`
         : 'https://dummyjson.com/products?';
+
+      // Add sorting parameters if sorting is active
+      if (this.sortBy && this.sortOrder) {
+        baseUrl += `sortBy=${this.sortBy}&order=${this.sortOrder}&`;
+      }
 
       const url = `${baseUrl}select=title,category,thumbnail,brand,sku,rating,price&limit=${this.itemsPerPage}&skip=${(this.currentPage - 1) * this.itemsPerPage}`;
 
@@ -126,6 +135,27 @@ export class GoodsStore {
 
   setSearchQuery(query: string) {
     this.searchQuery = query;
+    this.currentPage = 1;
+    this.updateURL();
+    this.fetchProducts();
+  }
+
+  setSorting(field: string) {
+    if (this.sortBy === field) {
+      // Toggle through: asc -> desc -> none
+      if (this.sortOrder === 'asc') {
+        this.sortOrder = 'desc';
+      } else if (this.sortOrder === 'desc') {
+        this.sortBy = '';
+        this.sortOrder = '';
+      } else {
+        this.sortOrder = 'asc';
+      }
+    } else {
+      // New field, start with asc
+      this.sortBy = field;
+      this.sortOrder = 'asc';
+    }
     this.currentPage = 1;
     this.updateURL();
     this.fetchProducts();
