@@ -1,0 +1,107 @@
+/* Base styles with responsive font size */
+:root {
+  --base-font-size: 18px;
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --base-font-size: 16px;
+  }
+}
+
+@media (max-width: 500px) {
+  :root {
+    --base-font-size: 14px;
+  }
+}
+
+/* Pagination styles */
+.paginationWrapper {
+  position: sticky;
+  bottom: 0;
+  padding: calc(40 * var(--base-font-size) / 18) 0
+    calc(30 * var(--base-font-size) / 18);
+  background: #ffffff;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(11 * var(--base-font-size) / 18) 0;
+}
+
+.paginationInfo {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 400;
+  font-size: calc(18 * var(--base-font-size) / 18);
+  line-height: 1.171875;
+  color: #969b9f;
+}
+
+.paginationInfo span {
+  color: #333333;
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--base-font-size) / 18);
+}
+
+.paginationButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(20 * var(--base-font-size) / 18);
+  height: calc(20 * var(--base-font-size) / 18);
+  background: #ffffff;
+  border: none;
+  cursor: pointer;
+  border-radius: calc(4 * var(--base-font-size) / 18);
+  transition: all 0.2s ease;
+}
+
+.paginationButton:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.paginationButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.paginationNumbers {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--base-font-size) / 18);
+}
+
+.paginationNumber {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(30 * var(--base-font-size) / 18);
+  height: calc(30 * var(--base-font-size) / 18);
+  border: 1px solid #ececeb;
+  border-radius: calc(4 * var(--base-font-size) / 18);
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0px 20px 50px 0px rgba(0, 0, 0, 0.12);
+  font-family: 'Cairo', sans-serif;
+  font-weight: 400;
+  font-size: calc(14 * var(--base-font-size) / 18);
+  line-height: 1.874;
+  color: #b2b3b9;
+}
+
+.paginationNumber:hover {
+  background: #f5f5f5;
+}
+
+.paginationNumber.active {
+  background: #797fea;
+  border-color: #797fea;
+  color: #ffffff;
+}

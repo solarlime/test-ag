@@ -9,7 +9,7 @@
   }
 }
 
-@media (max-width: 499px) {
+@media (max-width: 500px) {
   :root {
     --base-font-size: 14px;
   }

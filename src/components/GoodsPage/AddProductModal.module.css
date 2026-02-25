@@ -1,0 +1,126 @@
+/* Modal styles */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #ffffff;
+  border-radius: calc(12 * var(--base-font-size) / 18);
+  padding: calc(30 * var(--base-font-size) / 18);
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0px 20px 50px 0px rgba(0, 0, 0, 0.12);
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: calc(20 * var(--base-font-size) / 18);
+}
+
+.modalTitle {
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
+  font-weight: 700;
+  font-size: calc(20 * var(--base-font-size) / 18);
+  line-height: 1;
+  color: #333333;
+  margin: 0;
+}
+
+.modalClose {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: calc(4 * var(--base-font-size) / 18);
+  border-radius: calc(4 * var(--base-font-size) / 18);
+  transition: background-color 0.2s ease;
+}
+
+.modalClose:hover {
+  background: #f0f0f0;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--base-font-size) / 18);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--base-font-size) / 18);
+}
+
+.formLabel {
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
+  font-weight: 600;
+  font-size: calc(14 * var(--base-font-size) / 18);
+  line-height: 1.4;
+  color: #333333;
+}
+
+.formInput {
+  padding: calc(12 * var(--base-font-size) / 18)
+    calc(16 * var(--base-font-size) / 18);
+  border: 1px solid #e0e0e0;
+  border-radius: calc(8 * var(--base-font-size) / 18);
+  font-family: 'Inter', sans-serif;
+  font-size: calc(14 * var(--base-font-size) / 18);
+  line-height: 1.4;
+  color: #333333;
+  transition: border-color 0.2s ease;
+}
+
+.formInput:focus {
+  outline: none;
+  border-color: #242edb;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(12 * var(--base-font-size) / 18);
+  margin-top: calc(20 * var(--base-font-size) / 18);
+}
+
+.modalButton {
+  padding: calc(12 * var(--base-font-size) / 18)
+    calc(24 * var(--base-font-size) / 18);
+  border-radius: calc(8 * var(--base-font-size) / 18);
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
+  font-weight: 600;
+  font-size: calc(14 * var(--base-font-size) / 18);
+  line-height: 1.4;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.modalButton.primary {
+  background: #242edb;
+  color: #ffffff;
+}
+
+.modalButton.primary:hover {
+  background: #1d23b8;
+}
+
+.modalButton.secondary {
+  background: #f0f0f0;
+  color: #333333;
+}
+
+.modalButton.secondary:hover {
+  background: #e0e0e0;
+}

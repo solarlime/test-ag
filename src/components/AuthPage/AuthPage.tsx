@@ -3,12 +3,12 @@ import { observer } from 'mobx-react-lite';
 import { authStore } from '../../stores/AuthStore';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import styles from './AuthPage.module.css';
-import Logo from '../../../public/logo.svg?react';
-import UserIcon from '../../assets/icons/user.svg?react';
-import LockIcon from '../../assets/icons/lock.svg?react';
-import EyeOffIcon from '../../assets/icons/eye-off.svg?react';
-import EyeOnIcon from '../../assets/icons/eye-on.svg?react';
-import CrossIcon from '../../assets/icons/cross.svg?react';
+import Logo from '../../assets/icons/AuthPage/logo.svg?react';
+import UserIcon from '../../assets/icons/AuthPage/user.svg?react';
+import LockIcon from '../../assets/icons/AuthPage/lock.svg?react';
+import EyeOffIcon from '../../assets/icons/AuthPage/eye-off.svg?react';
+import EyeOnIcon from '../../assets/icons/AuthPage/eye-on.svg?react';
+import CrossIcon from '../../assets/icons/AuthPage/cross.svg?react';
 
 export const AuthPage: FC = observer(() => {
   const handleSubmit = async (e: FormEvent) => {
