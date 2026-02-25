@@ -1,31 +1,45 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { goodsStore } from '../../stores/GoodsStore';
-import styles from './GoodsPage.module.css';
+import { useForm } from 'react-hook-form';
+import * as Form from '@radix-ui/react-form';
+import * as Label from '@radix-ui/react-label';
+import styles from './AddProductModal.module.css';
 import CloseIcon from '../../assets/icons/GoodsPage/close.svg?react';
+
+interface ProductFormData {
+  title: string;
+  price: string;
+  brand: string;
+  sku: string;
+}
 
 export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
   ({ onClose }) => {
-    const [formData, setFormData] = useState({
-      title: '',
-      category: '',
-      brand: '',
-      sku: '',
-      rating: 0,
-      price: '',
+    const {
+      register,
+      handleSubmit,
+      formState: { errors, isSubmitting },
+    } = useForm<ProductFormData>({
+      mode: 'onChange',
     });
 
-    const handleSubmit = (e: React.FormEvent) => {
-      e.preventDefault();
-      goodsStore.addProduct({
-        title: formData.title,
-        category: formData.category,
-        brand: formData.brand,
-        sku: formData.sku,
-        rating: formData.rating,
-        price: formData.price,
-        thumbnail: '',
-      });
+    const onSubmit = async (data: ProductFormData) => {
+      try {
+        await fetch('https://dummyjson.com/products/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: data.title,
+            price: parseFloat(data.price),
+            brand: data.brand,
+            sku: data.sku,
+          }),
+        });
+      } catch (error) {
+        console.error('Error adding product:', error);
+      } finally {
+        onClose();
+      }
     };
 
     return (
@@ -38,108 +52,119 @@ export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
             </button>
           </div>
 
-          <form className={styles.modalForm} onSubmit={handleSubmit}>
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Наименование товара</label>
-              <input
-                type="text"
-                className={styles.formInput}
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                required
-              />
-            </div>
+          <Form.Root
+            className={styles.modalForm}
+            onSubmit={handleSubmit(onSubmit)}
+          >
+            <Form.Field className={styles.formGroup} name="title">
+              <div className={styles.formLabel}>
+                <Label.Root htmlFor="title">Наименование</Label.Root>
+              </div>
+              <Form.Control asChild>
+                <input
+                  id="title"
+                  type="text"
+                  className={styles.formInput}
+                  {...register('title', {
+                    required: 'Наименование обязательно',
+                  })}
+                />
+              </Form.Control>
+              {errors.title && (
+                <div className={styles.formError}>{errors.title.message}</div>
+              )}
+            </Form.Field>
 
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Категория</label>
-              <input
-                type="text"
-                className={styles.formInput}
-                value={formData.category}
-                onChange={(e) =>
-                  setFormData({ ...formData, category: e.target.value })
-                }
-                required
-              />
-            </div>
+            <Form.Field className={styles.formGroup} name="price">
+              <div className={styles.formLabel}>
+                <Label.Root htmlFor="price">Цена, ₽</Label.Root>
+              </div>
+              <Form.Control asChild>
+                <input
+                  id="price"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  className={styles.formInput}
+                  {...register('price', {
+                    required: 'Цена обязательна',
+                    validate: (value) => {
+                      if (!value.trim()) return 'Цена обязательна';
 
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Вендор</label>
-              <input
-                type="text"
-                className={styles.formInput}
-                value={formData.brand}
-                onChange={(e) =>
-                  setFormData({ ...formData, brand: e.target.value })
-                }
-                required
-              />
-            </div>
+                      // Разрешаем только положительные числа максимум с 2 знаками после точки
+                      const regex = /^\d+(,\d{0,2})?$/;
 
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Артикул</label>
-              <input
-                type="text"
-                className={styles.formInput}
-                value={formData.sku}
-                onChange={(e) =>
-                  setFormData({ ...formData, sku: e.target.value })
-                }
-                required
-              />
-            </div>
+                      if (!regex.test(value)) {
+                        return 'Введите корректную цену (например 10,99)';
+                      }
 
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Оценка</label>
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                max="5"
-                className={styles.formInput}
-                value={formData.rating}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    rating: parseFloat(e.target.value),
-                  })
-                }
-                required
-              />
-            </div>
+                      if (parseFloat(value.replace(',', '.')) <= 0) {
+                        return 'Цена должна быть больше 0';
+                      }
 
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Цена</label>
-              <input
-                type="number"
-                step="0.01"
-                className={styles.formInput}
-                value={formData.price}
-                onChange={(e) =>
-                  setFormData({ ...formData, price: e.target.value })
-                }
-                required
-              />
-            </div>
+                      return true;
+                    },
+                  })}
+                />
+              </Form.Control>
+              {errors.price && (
+                <div className={styles.formError}>{errors.price.message}</div>
+              )}
+            </Form.Field>
+
+            <Form.Field className={styles.formGroup} name="brand">
+              <div className={styles.formLabel}>
+                <Label.Root htmlFor="brand">Вендор</Label.Root>
+              </div>
+              <Form.Control asChild>
+                <input
+                  id="brand"
+                  type="text"
+                  className={styles.formInput}
+                  {...register('brand', { required: 'Вендор обязателен' })}
+                />
+              </Form.Control>
+              {errors.brand && (
+                <div className={styles.formError}>{errors.brand.message}</div>
+              )}
+            </Form.Field>
+
+            <Form.Field className={styles.formGroup} name="sku">
+              <div className={styles.formLabel}>
+                <Label.Root htmlFor="sku">Артикул</Label.Root>
+              </div>
+              <Form.Control asChild>
+                <input
+                  id="sku"
+                  type="text"
+                  className={styles.formInput}
+                  {...register('sku', { required: 'Артикул обязателен' })}
+                />
+              </Form.Control>
+              {errors.sku && (
+                <div className={styles.formError}>{errors.sku.message}</div>
+              )}
+            </Form.Field>
 
             <div className={styles.modalActions}>
               <button
                 type="button"
                 className={`${styles.modalButton} ${styles.secondary}`}
                 onClick={onClose}
+                disabled={isSubmitting}
               >
                 Отмена
               </button>
-              <button
-                type="submit"
-                className={`${styles.modalButton} ${styles.primary}`}
-              >
-                Добавить
-              </button>
+              <Form.Submit asChild>
+                <button
+                  className={`${styles.modalButton} ${styles.primary}`}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Добавление...' : 'Добавить'}
+                </button>
+              </Form.Submit>
             </div>
-          </form>
+          </Form.Root>
         </div>
       </div>
     );

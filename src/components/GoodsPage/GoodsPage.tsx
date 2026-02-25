@@ -195,10 +195,11 @@ const GoodsPage: FC = observer(() => {
                               if (i === 1)
                                 return (
                                   <span
+                                    key={i}
                                     className={styles.decimalPart}
                                   >{`,${part}`}</span>
                                 );
-                              return part;
+                              return <span key={i}>{part}</span>;
                             })}
                         </div>
 

@@ -50,6 +50,10 @@
   background: #f0f0f0;
 }
 
+.modalClose:disabled {
+  visibility: hidden;
+}
+
 .modalForm {
   display: flex;
   flex-direction: column;
@@ -87,6 +91,14 @@
   border-color: #242edb;
 }
 
+.formError {
+  font-family: 'Inter', sans-serif;
+  font-size: calc(12 * var(--base-font-size) / 18);
+  line-height: 1.4;
+  color: #f11010;
+  margin-top: calc(4 * var(--base-font-size) / 18);
+}
+
 .modalActions {
   display: flex;
   justify-content: flex-end;
@@ -114,6 +126,12 @@
 
 .modalButton.primary:hover {
   background: #1d23b8;
+}
+
+.modalButton.primary:disabled {
+  background: #a0a0a0;
+  color: #666666;
+  cursor: not-allowed;
 }
 
 .modalButton.secondary {
