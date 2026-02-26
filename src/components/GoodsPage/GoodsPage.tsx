@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { observer } from 'mobx-react-lite';
 import { goodsStore } from '../../stores/GoodsStore';
 import styles from './GoodsPage.module.css';
-import loader from '../../assets/loader.svg';
+import loader from '../../assets/icons/generic/loader.svg';
 import SearchIcon from '../../assets/icons/GoodsPage/search.svg?react';
 import RefreshIcon from '../../assets/icons/GoodsPage/refresh.svg?react';
 import PlusIcon from '../../assets/icons/GoodsPage/plus.svg?react';

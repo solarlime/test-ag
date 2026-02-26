@@ -3,8 +3,9 @@ import { observer } from 'mobx-react-lite';
 import { useForm } from 'react-hook-form';
 import * as Form from '@radix-ui/react-form';
 import * as Label from '@radix-ui/react-label';
+import { toastStore } from '../../stores';
 import styles from './AddProductModal.module.css';
-import CloseIcon from '../../assets/icons/GoodsPage/close.svg?react';
+import CloseIcon from '../../assets/icons/generic/close.svg?react';
 
 interface ProductFormData {
   title: string;
@@ -25,7 +26,7 @@ export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
 
     const onSubmit = async (data: ProductFormData) => {
       try {
-        await fetch('https://dummyjson.com/products/add', {
+        const response = await fetch('https://dummyjson.com/products/add', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -35,10 +36,17 @@ export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
             sku: data.sku,
           }),
         });
+
+        if (response.ok) {
+          toastStore.addToast('Товар успешно добавлен', 'success');
+          setTimeout(() => {
+            onClose();
+          }, 1000);
+        } else {
+          throw new Error('Request failed');
+        }
       } catch (error) {
-        console.error('Error adding product:', error);
-      } finally {
-        onClose();
+        toastStore.addToast('Произошла ошибка. Попробуйте ещё раз', 'error');
       }
     };
 
