@@ -1,11 +1,13 @@
-import React from 'react';
+import type { FC } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useForm } from 'react-hook-form';
 import * as Form from '@radix-ui/react-form';
 import * as Label from '@radix-ui/react-label';
 import { toastStore } from '../../stores';
+import { goodsStore } from '../../stores';
 import styles from './AddProductModal.module.css';
 import CloseIcon from '../../assets/icons/generic/close.svg?react';
+import { formatNumber } from '../../utils';
 
 interface ProductFormData {
   title: string;
@@ -14,7 +16,7 @@ interface ProductFormData {
   sku: string;
 }
 
-export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
+export const AddProductModal: FC<{ onClose: () => void }> = observer(
   ({ onClose }) => {
     const {
       register,
@@ -31,17 +33,35 @@ export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             title: data.title,
-            price: parseFloat(data.price),
+            price: parseFloat(
+              data.price.includes(',')
+                ? data.price.replace(',', '.')
+                : data.price,
+            ),
             brand: data.brand,
             sku: data.sku,
           }),
         });
 
         if (response.ok) {
+          const result = await response.json();
+
+          // Add product to store using the new method
+          goodsStore.addProduct({
+            title: result.title,
+            price: formatNumber(result.price),
+            brand: data.brand,
+            sku: data.sku,
+            category: 'Miscellaneous', // Default category
+            thumbnail: '', // Default thumbnail
+            rating: 0, // Default rating
+          });
+
           toastStore.addToast('Товар успешно добавлен', 'success');
-          setTimeout(() => {
-            onClose();
-          }, 1000);
+
+          // Use a promise-based delay to maintain isSubmitting state
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          onClose();
         } else {
           throw new Error('Request failed');
         }
@@ -55,7 +75,11 @@ export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
         <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
           <div className={styles.modalHeader}>
             <h2 className={styles.modalTitle}>Добавить товар</h2>
-            <button className={styles.modalClose} onClick={onClose}>
+            <button
+              className={styles.modalClose}
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
               <CloseIcon />
             </button>
           </div>
@@ -155,14 +179,6 @@ export const AddProductModal: React.FC<{ onClose: () => void }> = observer(
             </Form.Field>
 
             <div className={styles.modalActions}>
-              <button
-                type="button"
-                className={`${styles.modalButton} ${styles.secondary}`}
-                onClick={onClose}
-                disabled={isSubmitting}
-              >
-                Отмена
-              </button>
               <Form.Submit asChild>
                 <button
                   className={`${styles.modalButton} ${styles.primary}`}

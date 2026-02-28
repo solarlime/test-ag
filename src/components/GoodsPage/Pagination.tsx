@@ -5,7 +5,7 @@ import CaretLeftIcon from '../../assets/icons/GoodsPage/caret-left.svg?react';
 import CaretRightIcon from '../../assets/icons/GoodsPage/caret-right.svg?react';
 
 export const Pagination = observer(() => {
-  const { currentPage, totalPages, startIndex, endIndex, totalItems } =
+  const { currentPage, totalPages, startIndex, endIndex, displayTotalItems } =
     goodsStore;
 
   const getPageNumbers = () => {
@@ -36,7 +36,7 @@ export const Pagination = observer(() => {
           <span>
             {startIndex}-{endIndex}
           </span>{' '}
-          из <span>{totalItems}</span>
+          из <span>{displayTotalItems}</span>
         </div>
 
         <div className={styles.paginationControls}>

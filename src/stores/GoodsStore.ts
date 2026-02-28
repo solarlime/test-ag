@@ -35,6 +35,9 @@ export class GoodsStore {
   sortBy = '';
   sortOrder: 'asc' | 'desc' | '' = '';
 
+  // Temporary added products
+  tempAddedProducts: Product[] = [];
+
   constructor() {
     makeAutoObservable(this);
     this.initializeFromURL();
@@ -110,10 +113,31 @@ export class GoodsStore {
   }
 
   get endIndex() {
-    return Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
+    const baseEndIndex = Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
+    
+    // If we have temporary products on first page without sorting, add them to the count
+    if (this.tempAddedProducts.length > 0 && !this.sortBy && this.currentPage === 1) {
+      return baseEndIndex + this.tempAddedProducts.length;
+    }
+    
+    return baseEndIndex;
+  }
+
+  get displayTotalItems() {
+    // If we have temporary products on first page without sorting, add them to total
+    if (this.tempAddedProducts.length > 0 && !this.sortBy && this.currentPage === 1) {
+      return this.totalItems + this.tempAddedProducts.length;
+    }
+    
+    return this.totalItems;
   }
 
   setCurrentPage(page: number) {
+    // Clear temporary added products when pagination is activated (except staying on page 1)
+    if (page !== 1) {
+      this.tempAddedProducts = [];
+    }
+
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
       this.updateURL();
@@ -130,10 +154,21 @@ export class GoodsStore {
   }
 
   get filteredProducts() {
+    // If we have temporary added products and no sorting/pagination is active, show them first
+    if (
+      this.tempAddedProducts.length > 0 &&
+      !this.sortBy &&
+      this.currentPage === 1
+    ) {
+      return [...this.tempAddedProducts, ...this.products];
+    }
     return this.products;
   }
 
   setSearchQuery(query: string) {
+    // Clear temporary added products when search is performed
+    this.tempAddedProducts = [];
+
     this.searchQuery = query;
     this.currentPage = 1;
     this.updateURL();
@@ -141,6 +176,9 @@ export class GoodsStore {
   }
 
   setSorting(field: string) {
+    // Clear temporary added products when sorting is activated
+    this.tempAddedProducts = [];
+
     if (this.sortBy === field) {
       // Toggle through: asc -> desc -> none
       if (this.sortOrder === 'asc') {
@@ -186,8 +224,18 @@ export class GoodsStore {
       ...product,
       id: Date.now().toString(),
     };
-    this.products.push(newProduct);
-    this.toggleAddModal();
+
+    // Add to temporary products instead of main products array
+    this.tempAddedProducts.unshift(newProduct);
+
+    // Reset sorting and pagination
+    this.sortBy = '';
+    this.sortOrder = '';
+    this.currentPage = 1;
+    this.updateURL();
+    
+    // Fetch fresh data to ensure we have the correct unsorted, first page data
+    this.fetchProducts();
   }
 
   deleteSelectedProducts() {

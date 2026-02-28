@@ -157,10 +157,15 @@ const GoodsPage: FC = observer(() => {
                               goodsStore.toggleProductSelection(product.id)
                             }
                           />
-                          <img
-                            className={styles.productImage}
-                            src={product.thumbnail}
-                          />
+                          {product.thumbnail !== '' ? (
+                            <img
+                              className={styles.productImage}
+                              src={product.thumbnail}
+                              alt={`The image of the ${product.title}`}
+                            />
+                          ) : (
+                            <div className={styles.productImage}></div>
+                          )}
                           <div className={styles.productInfo}>
                             <div className={styles.productName}>
                               {product.title}
