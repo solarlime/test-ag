@@ -251,17 +251,22 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  position: relative;
 }
 
-.checkbox.checked {
+.checkbox[data-state='checked'] {
   background: #242edb;
   border-color: #242edb;
 }
 
-.checkbox.checked::after {
-  content: '✓';
+.checkboxIndicator {
   color: #ffffff;
   font-size: calc(14 * var(--base-font-size) / 18);
+  display: none;
+}
+
+.checkbox[data-state='checked'] .checkboxIndicator {
+  display: block;
 }
 
 .columnHeaderText {
@@ -416,17 +421,38 @@
   grid-column: 6;
 }
 
-.actionButton {
+.actionButtonPlus,
+.actionButtonDots {
   display: flex;
   align-items: center;
   justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.actionButtonPlus {
+  width: calc(52 * var(--base-font-size) / 18);
+  height: calc(27 * var(--base-font-size) / 18);
+  background: #242edb;
+  border-radius: calc(30 * var(--base-font-size) / 18);
+}
+
+.actionButtonPlus:hover {
+  background: #1d23b8;
+}
+
+.actionButtonPlus > svg {
+  display: block;
+  width: calc(24 * var(--base-font-size) / 18);
+  height: calc(24 * var(--base-font-size) / 18);
+}
+
+.actionButtonDots {
   width: calc(32 * var(--base-font-size) / 18);
   height: calc(32 * var(--base-font-size) / 18);
   background: transparent;
-  border: none;
-  cursor: pointer;
-  border-radius: calc(4 * var(--base-font-size) / 18);
-  transition: background-color 0.2s ease;
+  border-radius: calc(16 * var(--base-font-size) / 18);
 }
 
 .actionButton:hover {

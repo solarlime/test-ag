@@ -1,6 +1,7 @@
 import type { FC, FormEvent } from 'react';
 import { observer } from 'mobx-react-lite';
 import { authStore } from '../../stores/AuthStore';
+import { toastStore } from '../../stores';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import styles from './AuthPage.module.css';
 import Logo from '../../assets/icons/AuthPage/logo.svg?react';
@@ -14,6 +15,14 @@ export const AuthPage: FC = observer(() => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     await authStore.handleLogin();
+  };
+
+  const handleSignupClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    toastStore.addToast(
+      'Данный функционал на данный момент не поддерживается. Используйте данные, которые предоставляет DummyJSON',
+      'error',
+    );
   };
 
   return (
@@ -135,7 +144,11 @@ export const AuthPage: FC = observer(() => {
 
               <span className={styles.signup}>
                 Нет аккаунта?{' '}
-                <a href="#" className={styles.signupLink}>
+                <a
+                  href="#"
+                  className={styles.signupLink}
+                  onClick={handleSignupClick}
+                >
                   Создать
                 </a>
               </span>

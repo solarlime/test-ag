@@ -1,15 +1,16 @@
 import type { FC } from 'react';
 import { observer } from 'mobx-react-lite';
-import { goodsStore } from '../../stores/GoodsStore';
+import { goodsStore, toastStore } from '../../stores';
 import styles from './GoodsPage.module.css';
 import loader from '../../assets/icons/generic/loader.svg';
 import SearchIcon from '../../assets/icons/GoodsPage/search.svg?react';
 import RefreshIcon from '../../assets/icons/GoodsPage/refresh.svg?react';
 import PlusIcon from '../../assets/icons/GoodsPage/plus.svg?react';
-import EditIcon from '../../assets/icons/GoodsPage/edit.svg?react';
-import MoreIcon from '../../assets/icons/GoodsPage/more.svg?react';
 import SortAscIcon from '../../assets/icons/GoodsPage/sort-asc.svg?react';
 import SortDescIcon from '../../assets/icons/GoodsPage/sort-desc.svg?react';
+import PlusBareIcon from '../../assets/icons/GoodsPage/plus-bare.svg?react';
+import DotsThreeCircleIcon from '../../assets/icons/GoodsPage/dots-three-circle.svg?react';
+import * as Checkbox from '@radix-ui/react-checkbox';
 import { AddProductModal } from './AddProductModal';
 import { Pagination } from './Pagination';
 
@@ -19,16 +20,6 @@ const GoodsPage: FC = observer(() => {
     if (goodsStore.sortOrder === 'asc') return <SortAscIcon />;
     if (goodsStore.sortOrder === 'desc') return <SortDescIcon />;
     return null;
-  };
-
-  const handleSelectAll = () => {
-    if (
-      goodsStore.selectedProducts.size === goodsStore.filteredProducts.length
-    ) {
-      goodsStore.deselectAll();
-    } else {
-      goodsStore.selectAll();
-    }
   };
 
   const handleRefresh = async () => {
@@ -85,10 +76,25 @@ const GoodsPage: FC = observer(() => {
               <div className={styles.table}>
                 <div className={styles.tableHeader}>
                   <div className={styles.columnHeader}>
-                    <div
-                      className={`${styles.checkbox} ${goodsStore.selectedProducts.size === goodsStore.filteredProducts.length && goodsStore.filteredProducts.length > 0 ? styles.checked : ''}`}
-                      onClick={handleSelectAll}
-                    />
+                    <Checkbox.Root
+                      className={styles.checkbox}
+                      checked={
+                        goodsStore.selectedProducts.size ===
+                          goodsStore.filteredProducts.length &&
+                        goodsStore.filteredProducts.length > 0
+                      }
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          goodsStore.selectAll();
+                        } else {
+                          goodsStore.deselectAll();
+                        }
+                      }}
+                    >
+                      <Checkbox.Indicator className={styles.checkboxIndicator}>
+                        ✓
+                      </Checkbox.Indicator>
+                    </Checkbox.Root>
                     <button
                       className={styles.sortableHeader}
                       onClick={() => goodsStore.setSorting('title')}
@@ -151,12 +157,21 @@ const GoodsPage: FC = observer(() => {
                     {goodsStore.filteredProducts.map((product) => (
                       <div key={product.id} className={styles.tableRow}>
                         <div className={styles.productCell}>
-                          <div
-                            className={`${styles.checkbox} ${goodsStore.selectedProducts.has(product.id) ? styles.checked : ''}`}
-                            onClick={() =>
+                          <Checkbox.Root
+                            className={styles.checkbox}
+                            checked={goodsStore.selectedProducts.has(
+                              product.id,
+                            )}
+                            onCheckedChange={() =>
                               goodsStore.toggleProductSelection(product.id)
                             }
-                          />
+                          >
+                            <Checkbox.Indicator
+                              className={styles.checkboxIndicator}
+                            >
+                              ✓
+                            </Checkbox.Indicator>
+                          </Checkbox.Root>
                           {product.thumbnail !== '' ? (
                             <img
                               className={styles.productImage}
@@ -209,11 +224,27 @@ const GoodsPage: FC = observer(() => {
                         </div>
 
                         <div className={styles.actionsCell}>
-                          <button className={styles.actionButton}>
-                            <EditIcon />
+                          <button
+                            className={styles.actionButtonPlus}
+                            onClick={() => {
+                              toastStore.addToast(
+                                'Действие кнопки не определено',
+                                'error',
+                              );
+                            }}
+                          >
+                            <PlusBareIcon />
                           </button>
-                          <button className={styles.actionButton}>
-                            <MoreIcon />
+                          <button
+                            className={styles.actionButtonDots}
+                            onClick={() => {
+                              toastStore.addToast(
+                                'Действие кнопки не определено',
+                                'error',
+                              );
+                            }}
+                          >
+                            <DotsThreeCircleIcon />
                           </button>
                         </div>
                       </div>

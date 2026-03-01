@@ -113,22 +113,33 @@ export class GoodsStore {
   }
 
   get endIndex() {
-    const baseEndIndex = Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
-    
+    const baseEndIndex = Math.min(
+      this.currentPage * this.itemsPerPage,
+      this.totalItems,
+    );
+
     // If we have temporary products on first page without sorting, add them to the count
-    if (this.tempAddedProducts.length > 0 && !this.sortBy && this.currentPage === 1) {
+    if (
+      this.tempAddedProducts.length > 0 &&
+      !this.sortBy &&
+      this.currentPage === 1
+    ) {
       return baseEndIndex + this.tempAddedProducts.length;
     }
-    
+
     return baseEndIndex;
   }
 
   get displayTotalItems() {
     // If we have temporary products on first page without sorting, add them to total
-    if (this.tempAddedProducts.length > 0 && !this.sortBy && this.currentPage === 1) {
+    if (
+      this.tempAddedProducts.length > 0 &&
+      !this.sortBy &&
+      this.currentPage === 1
+    ) {
       return this.totalItems + this.tempAddedProducts.length;
     }
-    
+
     return this.totalItems;
   }
 
@@ -233,7 +244,7 @@ export class GoodsStore {
     this.sortOrder = '';
     this.currentPage = 1;
     this.updateURL();
-    
+
     // Fetch fresh data to ensure we have the correct unsorted, first page data
     this.fetchProducts();
   }
@@ -246,13 +257,11 @@ export class GoodsStore {
   }
 
   async refreshProducts() {
-    this.isLoading = true;
-    try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    } finally {
-      this.isLoading = false;
-    }
+    // Clear temporary added products when refreshing from server
+    this.tempAddedProducts = [];
+
+    // Simply call fetchProducts to refresh current data with current page and sorting
+    await this.fetchProducts();
   }
 }
 
