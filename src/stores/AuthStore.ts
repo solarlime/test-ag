@@ -1,5 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 
+import { goodsStore } from './GoodsStore';
 import { toastStore } from './ToastStore';
 
 export class AuthStore {
@@ -119,6 +120,9 @@ export class AuthStore {
     // Clear both storage types
     localStorage.removeItem('authToken');
     sessionStorage.removeItem('authToken');
+
+    // Clear sorting state when logging out
+    goodsStore.clearSortingFromStorage();
 
     // Redirect to login page
     window.location.href = '/login';

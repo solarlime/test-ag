@@ -41,6 +41,7 @@ export class GoodsStore {
 
   constructor() {
     makeAutoObservable(this);
+    this.initializeFromStorage();
     this.initializeFromURL();
     this.fetchProducts();
 
@@ -49,6 +50,39 @@ export class GoodsStore {
       this.initializeFromURL();
       this.fetchProducts();
     });
+  }
+
+  initializeFromStorage() {
+    try {
+      const sortingData = sessionStorage.getItem('goodsSorting');
+      if (sortingData) {
+        const { sortBy, sortOrder } = JSON.parse(sortingData);
+        this.sortBy = sortBy || '';
+        this.sortOrder = sortOrder || '';
+      }
+    } catch (error) {
+      console.warn('Failed to load sorting state from sessionStorage:', error);
+    }
+  }
+
+  saveSortingToStorage() {
+    try {
+      const sortingData = {
+        sortBy: this.sortBy,
+        sortOrder: this.sortOrder,
+      };
+      sessionStorage.setItem('goodsSorting', JSON.stringify(sortingData));
+    } catch (error) {
+      console.warn('Failed to save sorting state to sessionStorage:', error);
+    }
+  }
+
+  clearSortingFromStorage() {
+    try {
+      sessionStorage.removeItem('goodsSorting');
+    } catch (error) {
+      console.warn('Failed to clear sorting state from sessionStorage:', error);
+    }
   }
 
   initializeFromURL() {
@@ -206,6 +240,8 @@ export class GoodsStore {
       this.sortBy = field;
       this.sortOrder = 'asc';
     }
+
+    this.saveSortingToStorage();
     this.currentPage = 1;
     this.updateURL();
     this.fetchProducts();
@@ -244,6 +280,7 @@ export class GoodsStore {
     this.sortBy = '';
     this.sortOrder = '';
     this.currentPage = 1;
+    this.clearSortingFromStorage();
     this.updateURL();
 
     // Fetch fresh data to ensure we have the correct unsorted, first page data
