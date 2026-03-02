@@ -112,6 +112,28 @@
 
 .rest {
   flex-basis: 20%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.logoutButton {
+  background: transparent;
+  border: 1px solid #f11010;
+  color: #f11010;
+  padding: calc(8 * var(--base-font-size) / 18)
+    calc(16 * var(--base-font-size) / 18);
+  border-radius: calc(6 * var(--base-font-size) / 18);
+  font-family: 'Cairo', 'Noto Sans', sans-serif;
+  font-weight: 600;
+  font-size: calc(14 * var(--base-font-size) / 18);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logoutButton:hover {
+  background: #f11010;
+  color: #ffffff;
 }
 
 .content {

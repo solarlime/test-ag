@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { observer } from 'mobx-react-lite';
-import { goodsStore, toastStore } from '../../stores';
+import { goodsStore, toastStore, authStore } from '../../stores';
 import styles from './GoodsPage.module.css';
 import loader from '../../assets/icons/generic/loader.svg';
 import SearchIcon from '../../assets/icons/GoodsPage/search.svg?react';
@@ -26,6 +26,10 @@ const GoodsPage: FC = observer(() => {
     await goodsStore.refreshProducts();
   };
 
+  const handleLogout = () => {
+    authStore.logout();
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.body}>
@@ -45,7 +49,9 @@ const GoodsPage: FC = observer(() => {
               </div>
             </div>
             <div className={styles.rest}>
-              {/* Something can be placed there */}
+              <button className={styles.logoutButton} onClick={handleLogout}>
+                Выйти
+              </button>
             </div>
           </div>
         </nav>

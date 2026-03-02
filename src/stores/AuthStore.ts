@@ -1,4 +1,4 @@
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, runInAction } from 'mobx';
 
 export class AuthStore {
   login = '';
@@ -6,9 +6,12 @@ export class AuthStore {
   rememberMe = false;
   showPassword = false;
   isLoading = false;
+  isAuthenticated = false;
+  token = '';
 
   constructor() {
     makeAutoObservable(this);
+    this.checkAuthStatus();
   }
 
   setLogin(value: string) {
@@ -30,16 +33,84 @@ export class AuthStore {
   async handleLogin() {
     this.isLoading = true;
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      console.log('Login attempt:', {
-        login: this.login,
-        password: this.password,
-        rememberMe: this.rememberMe,
+      const response = await fetch('https://dummyjson.com/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: this.login,
+          password: this.password,
+          expiresInMins: 30, // 30 minutes
+        }),
       });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        runInAction(() => {
+          this.isAuthenticated = true;
+          // Try different possible token field names
+          this.token = data.token || data.accessToken || data.authToken || '';
+
+          // Only proceed if we got a valid token
+          if (!this.token) {
+            throw new Error('No token received from API');
+          }
+
+          // Store token based on remember me checkbox
+          if (this.rememberMe) {
+            // localStorage persists after browser close
+            localStorage.setItem('authToken', this.token);
+          } else {
+            // sessionStorage clears when tab is closed
+            sessionStorage.setItem('authToken', this.token);
+          }
+        });
+
+        // Redirect to goods page
+        window.location.href = '/goods';
+      } else {
+        throw new Error('Login failed');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      // Could show error toast here
     } finally {
-      this.isLoading = false;
+      runInAction(() => {
+        this.isLoading = false;
+      });
     }
+  }
+
+  checkAuthStatus() {
+    // First check localStorage (persistent sessions)
+    let token = localStorage.getItem('authToken');
+
+    // If not found, check sessionStorage (temporary sessions)
+    if (!token) {
+      token = sessionStorage.getItem('authToken');
+    }
+
+    if (token) {
+      this.isAuthenticated = true;
+      this.token = token;
+    }
+  }
+
+  logout() {
+    runInAction(() => {
+      this.isAuthenticated = false;
+      this.token = '';
+      this.login = '';
+      this.password = '';
+      this.rememberMe = false;
+    });
+
+    // Clear both storage types
+    localStorage.removeItem('authToken');
+    sessionStorage.removeItem('authToken');
+
+    // Redirect to login page
+    window.location.href = '/login';
   }
 }
 
