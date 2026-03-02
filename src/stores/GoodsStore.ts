@@ -39,6 +39,9 @@ export class GoodsStore {
   // Temporary added products
   tempAddedProducts: Product[] = [];
 
+  // Debounce timer
+  private searchDebounceTimer: number | null = null;
+
   constructor() {
     makeAutoObservable(this);
     this.initializeFromStorage();
@@ -91,15 +94,31 @@ export class GoodsStore {
     if (page >= 1) {
       this.currentPage = page;
     }
+
+    // Check for search query in URL and set it immediately
+    const searchQuery = params.get('search') || '';
+    if (searchQuery !== this.searchQuery) {
+      this.setSearchQueryImmediate(searchQuery);
+    }
   }
 
   updateURL() {
     const url = new URL(window.location.href);
+
+    // Update page parameter
     if (this.currentPage === 1) {
       url.searchParams.delete('page');
     } else {
       url.searchParams.set('page', this.currentPage.toString());
     }
+
+    // Update search parameter
+    if (this.searchQuery.trim()) {
+      url.searchParams.set('search', this.searchQuery);
+    } else {
+      url.searchParams.delete('search');
+    }
+
     window.history.replaceState({}, '', url.toString());
   }
 
@@ -215,6 +234,23 @@ export class GoodsStore {
     // Clear temporary added products when search is performed
     this.tempAddedProducts = [];
 
+    this.searchQuery = query;
+    this.currentPage = 1;
+    this.updateURL();
+
+    // Debounce the search
+    if (this.searchDebounceTimer) {
+      clearTimeout(this.searchDebounceTimer);
+    }
+
+    this.searchDebounceTimer = setTimeout(() => {
+      this.fetchProducts();
+    }, 1000); // 1000ms delay
+  }
+
+  setSearchQueryImmediate(query: string) {
+    // For immediate search without debounce (e.g., from URL)
+    this.tempAddedProducts = [];
     this.searchQuery = query;
     this.currentPage = 1;
     this.updateURL();
