@@ -1,5 +1,8 @@
-import { RouterProvider, createBrowserRouter } from 'react-router';
 import { observer } from 'mobx-react-lite';
+import { RouterProvider, createBrowserRouter } from 'react-router';
+
+import './App.css';
+
 import { AuthPage } from './components/AuthPage/AuthPage';
 import { GoodsPage } from './components/GoodsPage/GoodsPage';
 import { ToastProvider } from './components/Toast/Toast';

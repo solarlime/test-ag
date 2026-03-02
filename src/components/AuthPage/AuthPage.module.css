@@ -1,19 +1,4 @@
-/* Base styles with responsive font size */
-:root {
-  --base-font-size: 18px;
-}
-
-@media (max-width: 1000px) {
-  :root {
-    --base-font-size: 16px;
-  }
-}
-
-@media (max-width: 500px) {
-  :root {
-    --base-font-size: 14px;
-  }
-}
+@import '../../App.css';
 
 .container {
   width: 100%;
@@ -180,10 +165,6 @@
   transition: border-color 0.2s ease;
 }
 
-.input:focus-within {
-  border-color: #242edb;
-}
-
 .inputIcon {
   display: flex;
   flex-direction: column;
@@ -209,6 +190,15 @@
 
 .inputField::placeholder {
   color: #9c9c9c;
+}
+
+.inputField:focus-visible {
+  outline: none;
+}
+
+.input:has(.inputField:focus-visible) {
+  outline: #1d23b8 solid 1px;
+  outline-offset: 1px;
 }
 
 .toggleButton {

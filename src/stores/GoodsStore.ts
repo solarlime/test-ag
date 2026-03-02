@@ -1,4 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
+
 import { formatNumber } from '../utils';
 
 export interface Product {
@@ -247,13 +248,6 @@ export class GoodsStore {
 
     // Fetch fresh data to ensure we have the correct unsorted, first page data
     this.fetchProducts();
-  }
-
-  deleteSelectedProducts() {
-    this.products = this.products.filter(
-      (p) => !this.selectedProducts.has(p.id),
-    );
-    this.selectedProducts.clear();
   }
 
   async refreshProducts() {

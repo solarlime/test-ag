@@ -1,4 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
+
 import { toastStore } from './ToastStore';
 
 export class AuthStore {

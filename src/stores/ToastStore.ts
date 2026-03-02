@@ -29,10 +29,6 @@ export class ToastStore {
   removeToast(id: string): void {
     this.toasts = this.toasts.filter((toast) => toast.id !== id);
   }
-
-  clearAll(): void {
-    this.toasts = [];
-  }
 }
 
 export const toastStore = new ToastStore();

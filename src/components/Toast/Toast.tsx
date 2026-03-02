@@ -1,9 +1,11 @@
-import type { FC, ReactNode } from 'react';
-import { observer } from 'mobx-react-lite';
 import * as Toast from '@radix-ui/react-toast';
+import { observer } from 'mobx-react-lite';
+import type { FC, ReactNode } from 'react';
+
 import styles from './Toast.module.css';
+
 import CloseIcon from '../../assets/icons/generic/close.svg?react';
-import { toastStore } from '../../stores';
+import { toastStore } from '../../stores/ToastStore';
 
 export interface ToastData {
   id: string;

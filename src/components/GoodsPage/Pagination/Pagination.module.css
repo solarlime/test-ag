@@ -1,19 +1,4 @@
-/* Base styles with responsive font size */
-:root {
-  --base-font-size: 18px;
-}
-
-@media (max-width: 1000px) {
-  :root {
-    --base-font-size: 16px;
-  }
-}
-
-@media (max-width: 500px) {
-  :root {
-    --base-font-size: 14px;
-  }
-}
+@import '../../../App.css';
 
 /* Pagination styles */
 .paginationWrapper {
@@ -26,6 +11,8 @@
 
 .pagination {
   display: flex;
+  flex-wrap: wrap;
+  gap: calc(11 * var(--base-font-size) / 18);
   justify-content: space-between;
   align-items: center;
   padding: calc(11 * var(--base-font-size) / 18) 0;

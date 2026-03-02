@@ -1,8 +1,10 @@
 import { observer } from 'mobx-react-lite';
-import { goodsStore } from '../../stores/GoodsStore';
+
 import styles from './Pagination.module.css';
-import CaretLeftIcon from '../../assets/icons/GoodsPage/caret-left.svg?react';
-import CaretRightIcon from '../../assets/icons/GoodsPage/caret-right.svg?react';
+
+import CaretLeftIcon from '../../../assets/icons/GoodsPage/caret-left.svg?react';
+import CaretRightIcon from '../../../assets/icons/GoodsPage/caret-right.svg?react';
+import { goodsStore } from '../../../stores/GoodsStore';
 
 export const Pagination = observer(() => {
   const { currentPage, totalPages, startIndex, endIndex, displayTotalItems } =

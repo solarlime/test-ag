@@ -25,10 +25,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-#root {
-  height: 100%;
-}
-
 body {
   margin: 0;
   min-width: 320px;
@@ -40,6 +36,7 @@ button {
   font-family: inherit;
 }
 
+a:focus-visible,
 input:focus-visible,
 button:focus-visible {
   outline: #1d23b8 solid 1px;

@@ -1,19 +1,4 @@
-/* Base styles with responsive font size */
-:root {
-  --base-font-size: 18px;
-}
-
-@media (max-width: 1000px) {
-  :root {
-    --base-font-size: 16px;
-  }
-}
-
-@media (max-width: 500px) {
-  :root {
-    --base-font-size: 14px;
-  }
-}
+@import '../../App.css';
 
 .container {
   width: 100%;
@@ -51,15 +36,15 @@
 }
 
 .header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 20% 1fr 20%;
+  gap: calc(20 * var(--base-font-size) / 18);
   justify-content: space-between;
   align-items: center;
   width: 100%;
 }
 
 .title {
-  flex-basis: 20%;
-  flex-shrink: 0;
   font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 700;
   font-size: calc(24 * var(--base-font-size) / 18);
@@ -110,19 +95,30 @@
   color: #999999;
 }
 
+.searchInput:focus-visible {
+  outline: none;
+}
+
+.search:has(.searchInput:focus-visible) {
+  outline: #1d23b8 solid 1px;
+  outline-offset: 1px;
+}
+
 .rest {
-  flex-basis: 20%;
   display: flex;
   justify-content: flex-end;
   align-items: center;
 }
 
 .logoutButton {
+  display: flex;
+  align-items: center;
   background: transparent;
   border: 1px solid #f11010;
   color: #f11010;
   padding: calc(8 * var(--base-font-size) / 18)
     calc(16 * var(--base-font-size) / 18);
+  height: calc(42 * var(--base-font-size) / 18);
   border-radius: calc(6 * var(--base-font-size) / 18);
   font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 600;
@@ -165,10 +161,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: calc(10 * var(--base-font-size) / 18);
 }
 
 .sectionTitle {
+  display: flex;
+  align-items: center;
+  height: calc(42 * var(--base-font-size) / 18);
   font-family: 'Cairo', 'Noto Sans', sans-serif;
   font-weight: 700;
   font-size: calc(20 * var(--base-font-size) / 18);
@@ -189,6 +189,7 @@
   justify-content: center;
   gap: calc(8 * var(--base-font-size) / 18);
   padding: calc(10 * var(--base-font-size) / 18);
+  height: calc(42 * var(--base-font-size) / 18);
   background: #ffffff;
   border: 1px solid #ececeb;
   border-radius: calc(8 * var(--base-font-size) / 18);
@@ -206,6 +207,7 @@
   gap: calc(15 * var(--base-font-size) / 18);
   padding: calc(10 * var(--base-font-size) / 18)
     calc(20 * var(--base-font-size) / 18);
+  height: calc(42 * var(--base-font-size) / 18);
   background: #242edb;
   border-radius: calc(6 * var(--base-font-size) / 18);
   cursor: pointer;
@@ -241,6 +243,7 @@
 }
 
 .table:not(:has(.tableRows)) {
+  grid-template-rows: auto;
   height: 100%;
 }
 
@@ -502,23 +505,33 @@
   }
 
   .header {
-    flex-direction: column;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      'title rest'
+      'menu menu';
     gap: calc(16 * var(--base-font-size) / 18);
-    align-items: stretch;
+  }
+
+  .title {
+    grid-area: title;
   }
 
   .menu {
     justify-content: center;
+    grid-area: menu;
   }
 
   .search {
     width: 100%;
   }
 
+  .rest {
+    grid-area: rest;
+  }
+
   .sectionHeader {
-    flex-direction: column;
     gap: calc(16 * var(--base-font-size) / 18);
-    align-items: stretch;
   }
 
   .actions {

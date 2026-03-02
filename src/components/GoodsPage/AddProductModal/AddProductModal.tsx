@@ -1,13 +1,15 @@
-import type { FC } from 'react';
-import { observer } from 'mobx-react-lite';
-import { useForm } from 'react-hook-form';
 import * as Form from '@radix-ui/react-form';
 import * as Label from '@radix-ui/react-label';
-import { toastStore } from '../../stores';
-import { goodsStore } from '../../stores';
+import { observer } from 'mobx-react-lite';
+import type { FC } from 'react';
+import { useForm } from 'react-hook-form';
+
 import styles from './AddProductModal.module.css';
-import CloseIcon from '../../assets/icons/generic/close.svg?react';
-import { formatNumber } from '../../utils';
+
+import CloseIcon from '../../../assets/icons/generic/close.svg?react';
+import { goodsStore } from '../../../stores/GoodsStore';
+import { toastStore } from '../../../stores/ToastStore';
+import { formatNumber } from '../../../utils';
 
 interface ProductFormData {
   title: string;
@@ -65,7 +67,7 @@ export const AddProductModal: FC<{ onClose: () => void }> = observer(
         } else {
           throw new Error('Request failed');
         }
-      } catch (error) {
+      } catch {
         toastStore.addToast('Произошла ошибка. Попробуйте ещё раз', 'error');
       }
     };
