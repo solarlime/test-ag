@@ -1,4 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
+import { toastStore } from './ToastStore';
 
 export class AuthStore {
   login = '';
@@ -69,11 +70,20 @@ export class AuthStore {
         // Redirect to goods page
         window.location.href = '/goods';
       } else {
-        throw new Error('Login failed');
+        const errorData = await response.json().catch(() => ({}));
+        console.info(errorData?.message);
+        const errorMessage = 'Неверные данные для входа';
+
+        // Show API error as toast
+        toastStore.addToast(errorMessage, 'error');
       }
     } catch (error) {
       console.error('Login error:', error);
-      // Could show error toast here
+      // Show network error as toast
+      toastStore.addToast(
+        'Произошла ошибка при входе. Попробуйте еще раз.',
+        'error',
+      );
     } finally {
       runInAction(() => {
         this.isLoading = false;
