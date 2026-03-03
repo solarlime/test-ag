@@ -1,58 +1,26 @@
-import { makeAutoObservable } from 'mobx';
+import { makeAutoObservable, runInAction } from 'mobx';
+import { formatNumber } from '../utils';
 
 export interface Product {
   id: string;
-  name: string;
+  title: string;
+  category: string;
+  thumbnail: string;
+  brand: string;
   sku: string;
-  quantity: number;
-  price: number;
-  status: 'active' | 'inactive';
-  image?: string;
+  rating: number;
+  price: number | string;
+}
+
+export interface DummyJsonResponse {
+  products: Product[];
+  total: number;
+  skip: number;
+  limit: number;
 }
 
 export class GoodsStore {
-  products: Product[] = [
-    {
-      id: '1',
-      name: 'Apple iPhone 15 Pro',
-      sku: 'IP15P-001',
-      quantity: 25,
-      price: 99999,
-      status: 'active',
-    },
-    {
-      id: '2',
-      name: 'Samsung Galaxy S24',
-      sku: 'SGS24-002',
-      quantity: 18,
-      price: 89999,
-      status: 'active',
-    },
-    {
-      id: '3',
-      name: 'MacBook Air M2',
-      sku: 'MBA2-003',
-      quantity: 12,
-      price: 129999,
-      status: 'active',
-    },
-    {
-      id: '4',
-      name: 'iPad Pro 12.9"',
-      sku: 'IPP129-004',
-      quantity: 8,
-      price: 99999,
-      status: 'inactive',
-    },
-    {
-      id: '5',
-      name: 'AirPods Pro 2',
-      sku: 'APP2-005',
-      quantity: 45,
-      price: 24999,
-      status: 'active',
-    },
-  ];
+  products: Product[] = [];
   selectedProducts: Set<string> = new Set();
   searchQuery = '';
   isLoading = false;
@@ -60,6 +28,24 @@ export class GoodsStore {
 
   constructor() {
     makeAutoObservable(this);
+    this.fetchProducts();
+  }
+
+  async fetchProducts() {
+    this.isLoading = true;
+    const result: DummyJsonResponse = await fetch(
+      'https://dummyjson.com/products?select=title,category,thumbnail,brand,sku,rating,price&limit=5',
+    ).then((res) => res.json());
+
+    runInAction(() => {
+      this.products.push(
+        ...result.products.map((item) => ({
+          ...item,
+          rating: Math.round(10 * item.rating) / 10,
+          price: formatNumber((item.price as number) * 100),
+        })),
+      );
+    });
   }
 
   get filteredProducts() {
@@ -67,7 +53,7 @@ export class GoodsStore {
 
     return this.products.filter(
       (product) =>
-        product.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        product.title.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
         product.sku.toLowerCase().includes(this.searchQuery.toLowerCase()),
     );
   }
