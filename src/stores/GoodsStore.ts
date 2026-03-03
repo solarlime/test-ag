@@ -42,11 +42,24 @@ export class GoodsStore {
   // Debounce timer
   private searchDebounceTimer: number | null = null;
 
+  // Exchange rate (EUR to RUB)
+  eurToRubRate = 100; // Default fallback value
+
   constructor() {
     makeAutoObservable(this);
     this.initializeFromStorage();
     this.initializeFromURL();
-    this.fetchProducts();
+    
+    // Chain promises to ensure exchange rate loads before products
+    this.fetchExchangeRate()
+      .then(() => {
+        this.fetchProducts();
+      })
+      .catch((error) => {
+        console.error('Failed to fetch exchange rate, using default and fetching products:', error);
+        // Even if exchange rate fails, still fetch products with default rate
+        this.fetchProducts();
+      });
 
     // Listen for browser navigation
     window.addEventListener('popstate', () => {
@@ -85,6 +98,54 @@ export class GoodsStore {
       sessionStorage.removeItem('goodsSorting');
     } catch (error) {
       console.warn('Failed to clear sorting state from sessionStorage:', error);
+    }
+  }
+
+  async fetchExchangeRate() {
+    try {
+      const response = await fetch(
+        'https://www.nginx.solarlime.dev/cbr/scripts/XML_daily.asp',
+      );
+      const xmlText = await response.text();
+
+      // Parse XML using DOMParser
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+
+      // Find EUR rate
+      const currencies = xmlDoc.getElementsByTagName('Valute');
+      for (let i = 0; i < currencies.length; i++) {
+        const currency = currencies[i];
+        const charCode =
+          currency.getElementsByTagName('CharCode')[0]?.textContent;
+
+        if (charCode === 'EUR') {
+          const value = currency.getElementsByTagName('Value')[0]?.textContent;
+          const nominal =
+            currency.getElementsByTagName('Nominal')[0]?.textContent;
+
+          if (value && nominal) {
+            // Parse Russian decimal format (comma as decimal separator)
+            const rate = parseFloat(value.replace(',', '.'));
+            const nominalNum = parseFloat(nominal.replace(',', '.'));
+
+            // Calculate rate for 1 EUR
+            const finalRate = rate / nominalNum;
+
+            runInAction(() => {
+              this.eurToRubRate = Math.round(finalRate * 100) / 100; // Round to 2 decimal places
+            });
+
+            console.log(`EUR to RUB rate: ${this.eurToRubRate}`);
+            return;
+          }
+        }
+      }
+
+      console.warn('EUR rate not found in CBR response');
+    } catch (error) {
+      console.error('Failed to fetch exchange rate:', error);
+      // Keep default value if fetch fails
     }
   }
 
@@ -145,7 +206,7 @@ export class GoodsStore {
         this.products = result.products.map((item) => ({
           ...item,
           rating: Math.round(10 * item.rating) / 10,
-          price: formatNumber((item.price as number) * 100),
+          price: formatNumber((item.price as number) * this.eurToRubRate),
         }));
         this.totalItems = result.total;
       });
