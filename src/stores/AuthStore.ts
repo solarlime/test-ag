@@ -69,6 +69,11 @@ export class AuthStore {
           }
         });
 
+        // Check if there's a pending exchange rate error notification
+        if (goodsStore.pendingExchangeRateError) {
+          goodsStore.showExchangeRateErrorNotification();
+        }
+
         // Redirect to goods page
         window.location.href = '/goods';
       } else {

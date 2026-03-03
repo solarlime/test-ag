@@ -1,6 +1,8 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 
-import { formatNumber } from '../utils';
+import { formatNumber, parseEurToRubRate } from '../utils';
+import { authStore } from './AuthStore';
+import { toastStore } from './ToastStore';
 
 export interface Product {
   id: string;
@@ -45,18 +47,24 @@ export class GoodsStore {
   // Exchange rate (EUR to RUB)
   eurToRubRate = 100; // Default fallback value
 
+  // Flag to track if exchange rate error notification should be shown
+  pendingExchangeRateError = false;
+
   constructor() {
     makeAutoObservable(this);
     this.initializeFromStorage();
     this.initializeFromURL();
-    
+
     // Chain promises to ensure exchange rate loads before products
     this.fetchExchangeRate()
       .then(() => {
         this.fetchProducts();
       })
       .catch((error) => {
-        console.error('Failed to fetch exchange rate, using default and fetching products:', error);
+        console.error(
+          'Failed to fetch exchange rate, using default and fetching products:',
+          error,
+        );
         // Even if exchange rate fails, still fetch products with default rate
         this.fetchProducts();
       });
@@ -108,44 +116,37 @@ export class GoodsStore {
       );
       const xmlText = await response.text();
 
-      // Parse XML using DOMParser
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+      runInAction(() => {
+        const rate = parseEurToRubRate(xmlText);
+        if (rate) {
+          this.eurToRubRate = rate;
+          console.log(`EUR to RUB rate: ${this.eurToRubRate}`);
+        } else {
+          console.warn('EUR rate not found in CBR response');
 
-      // Find EUR rate
-      const currencies = xmlDoc.getElementsByTagName('Valute');
-      for (let i = 0; i < currencies.length; i++) {
-        const currency = currencies[i];
-        const charCode =
-          currency.getElementsByTagName('CharCode')[0]?.textContent;
-
-        if (charCode === 'EUR') {
-          const value = currency.getElementsByTagName('Value')[0]?.textContent;
-          const nominal =
-            currency.getElementsByTagName('Nominal')[0]?.textContent;
-
-          if (value && nominal) {
-            // Parse Russian decimal format (comma as decimal separator)
-            const rate = parseFloat(value.replace(',', '.'));
-            const nominalNum = parseFloat(nominal.replace(',', '.'));
-
-            // Calculate rate for 1 EUR
-            const finalRate = rate / nominalNum;
-
-            runInAction(() => {
-              this.eurToRubRate = Math.round(finalRate * 100) / 100; // Round to 2 decimal places
-            });
-
-            console.log(`EUR to RUB rate: ${this.eurToRubRate}`);
-            return;
-          }
+          // Mark that we have a pending error notification
+          this.pendingExchangeRateError = true;
+          this.showExchangeRateErrorNotification();
         }
-      }
-
-      console.warn('EUR rate not found in CBR response');
+      });
     } catch (error) {
       console.error('Failed to fetch exchange rate:', error);
+
+      // Mark that we have a pending error notification
+      this.pendingExchangeRateError = true;
+      this.showExchangeRateErrorNotification();
       // Keep default value if fetch fails
+    }
+  }
+
+  showExchangeRateErrorNotification() {
+    // Only show notification if user is authenticated (on goods page)
+    if (authStore.isAuthenticated) {
+      toastStore.addToast(
+        'Не удалось получить актуальный курс валюты. Цены пересчитаны по курсу: "1€ = 100₽". Актуальный курс может отличаться!',
+        'error',
+      );
+      this.pendingExchangeRateError = false;
     }
   }
 
